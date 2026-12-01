@@ -234,7 +234,7 @@ def project_page(p):
         meta.append(("By " if p["ownership"] == "member" else "Led by ") + names)
     if p["members"]:
         meta.append("with " + ", ".join(f'<a href="../#team/{m["slug"]}">{escape(m["name"])}</a>' for m in p["members"]))
-    else:
+    if not p["owners"] and not p["members"]:
         meta.append("Run by Young AI Leaders Gweru Hub")
     if p["status"]:
         meta.append(STATUSES[p["status"]])

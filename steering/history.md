@@ -5,6 +5,9 @@ What changed on the site and why it mattered. Newest first.
 ## 2026-12-01 · One card for leadership and members
 - Leadership now uses the members' card, and clicking any card opens the
   full profile (D-37). Profiles list labelled links.
+- Linda's and Webnergy's one-liners now come from their bios.
+- Fixed: member project pages no longer also say "Run by Young AI Leaders
+  Gweru Hub".
 
 ## 2026-12-01 · First members and member projects
 - Added the first three members (Felicia Chuma, Darrell Zhou, Malcolm

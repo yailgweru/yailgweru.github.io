@@ -1,0 +1,24 @@
+{
+  "name": "Malcolm Dube",
+  "group": "member",
+  "order": 7,
+  "role": "Member",
+  "image": "",
+  "brief": "Tele/Comp eng exploring AI, intelligent systems and cybersecurity to build impactful solutions to real-world challenges.",
+  "bio": [
+    "Telecommunications and Computer Systems Engineering graduate fascinated by the intersection of AI, cybersecurity, networking and intelligent systems. I build, experiment and explore unconventional ways to turn emerging technologies into practical solutions, with a particular interest in AI-driven automation, secure systems and tech that solves real-world challenges. I believe the future isn't just something we adapt to, it's something we build."
+  ],
+  "projects": [
+    "apex"
+  ],
+  "itu": "",
+  "socials": {
+    "linkedin": "https://www.linkedin.com/in/malcolm-lebogang-dube-17038b245/",
+    "x": "",
+    "github": "https://github.com/SothoGent",
+    "instagram": "https://www.instagram.com/_sotho.gent/",
+    "facebook": "",
+    "youtube": "",
+    "website": ""
+  }
+}

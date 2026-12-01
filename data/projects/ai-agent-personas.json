@@ -1,0 +1,20 @@
+{
+  "title": "AI Agent Personas – Role-Based Architecture for LLM Agents",
+  "ownership": "member",
+  "owners": [
+    "brandon-t-bande"
+  ],
+  "members": [],
+  "sdgs": [
+    9,
+    16
+  ],
+  "status": "active",
+  "order": 7,
+  "summary": "An exploration of structured AI agent architectures using defined personas, role boundaries, tool access and permissions to create more predictable, controllable and secure AI systems.",
+  "body": [
+    "This research explores how autonomous and semi-autonomous AI agents can be structured using explicit personas and role definitions. It considers Markdown-based instruction files, scoped responsibilities, tool permissions, function calling and open-weight language models. The central idea is to move beyond treating AI agents as unrestricted conversational interfaces and instead design them as components of a controlled system, each with a clearly defined purpose, capabilities and operational boundaries. The work also considers security, orchestration and the risks associated with prompt injection and excessive agent permissions."
+  ],
+  "image": "",
+  "links": []
+}

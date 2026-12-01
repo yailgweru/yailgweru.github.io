@@ -1,0 +1,21 @@
+{
+  "title": "Fung.ai – Data-Sovereign Enterprise AI",
+  "ownership": "member",
+  "owners": [
+    "brandon-t-bande"
+  ],
+  "members": [],
+  "sdgs": [
+    8,
+    9,
+    16
+  ],
+  "status": "active",
+  "order": 5,
+  "summary": "Fung.ai is a data-sovereign enterprise AI initiative that enables organisations to deploy artificial intelligence within their own infrastructure while maintaining control over sensitive organisational information.",
+  "body": [
+    "Fung.ai explores how organisations can adopt artificial intelligence without surrendering control of their data to external AI providers. The proposed solution uses open-weight large language models deployed on client-controlled infrastructure, providing an internal natural-language interface to organisational information and workflows. It incorporates retrieval-augmented generation, potential fine-tuning, function calling and security mechanisms designed to mitigate prompt injection and prevent personally identifiable information from leaving the organisation's environment. The initiative considers Zimbabwe's Data Protection Act and SI 155 of 2024, with a focus on practical, locally deployable AI systems for businesses and institutions."
+  ],
+  "image": "",
+  "links": []
+}

@@ -82,10 +82,10 @@ That breaks down into:
   someone submits a form, and images are tinified thumbnails that load only
   when they're needed (D-34).
 
-## Where things stand (2026-11-26)
+## Where things stand (2026-12-01)
 
-- **Content:** 4 leaders (no photos or profile links yet), no members yet,
-  1 community project, no blog posts (the launch post was removed), and
+- **Content:** 4 leaders (no photos or socials yet; 3 have ITU profiles),
+  3 members with photos and socials, 1 community and 6 member projects, no blog posts (the launch post was removed), and
   4 events, all in the past (Feb to Apr 2026).
 - **Forms:** built, but showing an email fallback until a Firebase project
   is connected (Q11).
@@ -100,8 +100,9 @@ automatically from Luma into the Events section, or (c) something else? Who
 writes and publishes the posts?
 
 **Q10. Team presence.** The photo folder (`assets/team/`) is ready. Still
-needed: photos, each leader's ITU profile URL and at least 2 social links
-(D-33; the build lists who is missing what), the real member list, and the hub's social media URLs (the Contact section mentions
+needed: photos and at least 2 social links for each leader, working ITU
+profile URLs for Mukudzeishe and the three members (D-33; the build lists
+who is missing what), and the hub's social media URLs (the Contact section mentions
 LinkedIn, X and Instagram but links to none of them).
 
 **Q11. Firebase project.** Someone needs to create the Firebase project (or

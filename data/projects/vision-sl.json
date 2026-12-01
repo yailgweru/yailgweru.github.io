@@ -1,0 +1,24 @@
+{
+  "title": "Vision-SL",
+  "ownership": "member",
+  "owners": [
+    "felicia-chuma"
+  ],
+  "members": [],
+  "sdgs": [
+    4,
+    9,
+    10,
+    17
+  ],
+  "status": "active",
+  "order": 3,
+  "summary": "Vision-SL is an AI-powered computer vision prototype that helps users learn Zimbabwean Sign Language by recognising signs from as little as three example photographs.",
+  "body": [
+    "Zimbabwean Sign Language remains underrepresented in digital technology, with limited publicly available datasets and accessible tools to support its learning. This creates a challenge for people who want to learn the language, particularly because there are few technology-driven resources tailored to the Zimbabwean context.",
+    "I developed Vision-SL, an AI-powered computer vision prototype designed to make learning Zimbabwean Sign Language more accessible. The approach explores few-shot learning, allowing the system to recognise and learn new signs from as little as three example photographs rather than relying on large datasets.",
+    "The project has evolved into a functional prototype featuring dedicated desktop applications for administrators, teachers and students. It demonstrates the practical application of AI and computer vision in Zimbabwean Sign Language learning, with a system capable of recognising signs from as few as three example photographs. Vision-SL is currently undergoing further development and refinement, with the goal of making sign language education more accessible, structured and inclusive."
+  ],
+  "image": "",
+  "links": []
+}

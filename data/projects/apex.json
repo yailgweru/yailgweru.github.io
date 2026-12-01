@@ -1,0 +1,25 @@
+{
+  "title": "APEX",
+  "ownership": "member",
+  "owners": [
+    "malcolm-dube"
+  ],
+  "members": [],
+  "sdgs": [
+    9
+  ],
+  "status": "active",
+  "order": 4,
+  "summary": "APEX is a locally hosted AI cybersecurity ecosystem designed to transform security research through intelligent analysis, autonomous workflows and human-governed automation.",
+  "body": [
+    "What if cybersecurity intelligence didn't have to depend on expensive cloud infrastructure, fragmented tools or constant human intervention?",
+    "That question inspired APEX — an ambitious, locally hosted AI-powered cybersecurity and autonomous research ecosystem. I saw an opportunity to rethink how security researchers discover vulnerabilities, analyse threats, organise intelligence and make informed security decisions, particularly in resource-constrained environments.",
+    "APEX brings together local language models, specialised security tools, an intelligent orchestration layer and ARIE, a dedicated research intelligence subsystem. It is designed to turn fragmented security workflows into a coordinated ecosystem capable of analysing information, supporting vulnerability research and building structured security intelligence.",
+    "What makes APEX different is its philosophy: intelligence should be powerful, but execution must remain accountable. It incorporates a default-deny authorisation model, human approval requirements, cryptographic verification and auditable execution boundaries. AI can assist with reasoning and research, but it does not get unrestricted authority over security operations.",
+    "The project has evolved beyond an idea into a working local infrastructure with integrated AI models, research pipelines, security-tool governance and hundreds of passing software tests.",
+    "My bigger vision: Build an accessible, privacy-conscious cybersecurity intelligence ecosystem that demonstrates how locally deployed AI can make advanced security research more intelligent, responsible and accessible.",
+    "APEX isn't just about building an AI that can use cybersecurity tools. It's about engineering the architecture, intelligence and safeguards that make such a system trustworthy."
+  ],
+  "image": "",
+  "links": []
+}

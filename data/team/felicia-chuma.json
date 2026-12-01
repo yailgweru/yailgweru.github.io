@@ -1,0 +1,24 @@
+{
+  "name": "Felicia Chuma",
+  "group": "member",
+  "order": 5,
+  "role": "Member",
+  "image": "",
+  "brief": "Data Science student building AI-driven solutions to solve real-world problems in Zimbabwe.",
+  "bio": [
+    "Felicia Chuma is a Data Science student passionate about artificial intelligence, technology and innovation. She is currently developing Vision-SL, a computer vision project exploring the use of AI in Zimbabwe Sign Language learning. She is driven by a desire to build practical, impactful technology solutions that address real-world challenges, particularly within African communities."
+  ],
+  "projects": [
+    "vision-sl"
+  ],
+  "itu": "",
+  "socials": {
+    "linkedin": "https://www.linkedin.com/in/felicia-chuma",
+    "x": "",
+    "github": "https://github.com/feliciachuma",
+    "instagram": "",
+    "facebook": "",
+    "youtube": "",
+    "website": "https://feliciachuma.github.io"
+  }
+}

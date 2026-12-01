@@ -9,6 +9,10 @@ What changed on the site and why it mattered. Newest first.
   it was left out.
 - Added six member-owned projects: Study Buddy AI, Vision-SL, APEX, Fung.ai,
   StudyBuddy and AI Agent Personas.
+- Added the four leaders' photos and four more of Malcolm's projects:
+  AI-Powered Close Protection & Threat Intelligence, RiskIntel, AgriShield
+  and SentinelView. Their SDG tags were chosen from their summaries and
+  await Malcolm's confirmation.
 
 ## 2026-11-26 · Lite view; no more endless spinner
 - The home page gained a lite view (D-36): the same content as a plain

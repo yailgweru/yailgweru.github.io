@@ -1,0 +1,23 @@
+{
+  "title": "AgriShield",
+  "ownership": "member",
+  "owners": [
+    "malcolm-dube"
+  ],
+  "members": [],
+  "sdgs": [
+    2,
+    13
+  ],
+  "status": "active",
+  "order": 7,
+  "summary": "Exploring AI and NASA POWER climate data to develop weather intelligence and risk insights for smallholder farmers.",
+  "body": [],
+  "image": "",
+  "links": [
+    {
+      "href": "https://agri-sheild1.vercel.app/dashboard",
+      "label": "Dashboard"
+    }
+  ]
+}

@@ -11,8 +11,7 @@ What changed on the site and why it mattered. Newest first.
   StudyBuddy and AI Agent Personas.
 - Added the four leaders' photos and four more of Malcolm's projects:
   AI-Powered Close Protection & Threat Intelligence, RiskIntel, AgriShield
-  and SentinelView. Their SDG tags were chosen from their summaries and
-  await Malcolm's confirmation.
+  and SentinelView.
 
 ## 2026-11-26 · Lite view; no more endless spinner
 - The home page gained a lite view (D-36): the same content as a plain

@@ -269,6 +269,26 @@ def filter_template(filters):
     return out + "</div></template>"
 
 
+def person_card(p):
+    role = f'<div class="m-role">{escape(p["role"])}</div>' if p["role"] else ""
+    brief = f'<div class="m-brief">{escape(p["brief"])}</div>' if p["brief"] else ""
+    return (
+        f'<div class="member" data-person="{e(p["slug"])}">{photo(p, 56)}'
+        f'<button type="button" class="m-name">{escape(p["name"])}</button>{role}{brief}{social_row(p)}</div>'
+    )
+
+
+def links_html(p):
+    """A full profile's labelled links."""
+    out = ""
+    links = person_links(p)
+    if links:
+        out += '<div class="side-label">Profiles and links</div><div class="owner-list">' + "".join(
+            f"<a {link_attrs(href)}>{escape(label)}</a>" for href, _icon, label in links
+        ) + "</div>"
+    return out
+
+
 def people_html(more, section):
     people = section.get("people") or {}
     want = more.get("people")
@@ -276,28 +296,17 @@ def people_html(more, section):
     members = people.get("members", []) if want in ("members", "all") else []
     labels = bool(profiles and members)
     out = ""
-    if profiles:
+    # Leadership and members share one card; clicking it opens the person's
+    # full profile (their hidden item, panel_html()).
+    for group, label in (
+        (profiles, more.get("profilesLabel", "Leadership")),
+        (members, more.get("gridLabel", "Official members")),
+    ):
+        if not group:
+            continue
         if labels:
-            out += f'<div class="side-label">{escape(more.get("profilesLabel", "Leadership"))}</div>'
-        for p in profiles:
-            role = f'<div class="p-role">{escape(p["role"])}</div>' if p["role"] else ""
-            out += (
-                f'<div class="profile" data-person="{e(p["slug"])}">{photo(p)}<div>'
-                f'<button type="button" class="p-name">{escape(p["name"])}</button>{role}'
-                f'<div class="p-bio">{paragraphs(p["bio"])}</div>{social_row(p)}</div></div>'
-            )
-    if members:
-        if labels:
-            out += f'<div class="side-label">{escape(more.get("gridLabel", "Official members"))}</div>'
-        out += '<div class="member-grid">'
-        for m in members:
-            role = f'<div class="m-role">{escape(m["role"])}</div>' if m["role"] else ""
-            brief = f'<div class="m-brief">{escape(m["brief"])}</div>' if m["brief"] else ""
-            out += (
-                f'<div class="member" data-person="{e(m["slug"])}">{photo(m, 56)}'
-                f'<button type="button" class="m-name">{escape(m["name"])}</button>{role}{brief}{social_row(m)}</div>'
-            )
-        out += "</div>"
+            out += f'<div class="side-label">{escape(label)}</div>'
+        out += '<div class="member-grid">' + "".join(person_card(p) for p in group) + "</div>"
     if not profiles and not members and more.get("empty"):
         out += f"<p>{escape(more['empty'])}</p>"
     return out
@@ -339,7 +348,10 @@ def panel_html(section, item):
     out = ""
     person = more.get("person")
     if person:
-        out += f'<div class="profile">{photo(person)}<div><div class="p-bio">{paragraphs(person["bio"] or [person["brief"]])}</div>{social_row(person)}</div></div>'
+        brief = person["brief"] if person["brief"] not in " ".join(person["bio"]) or not person["bio"] else ""
+        lead = f'<p class="p-brief">{escape(brief)}</p>' if brief else ""
+        out += f'<div class="profile">{photo(person)}<div><div class="p-name">{escape(person["name"])}</div><div class="p-role">{escape(person["role"])}</div>{lead}</div></div>'
+        out += f'<div class="p-bio">{paragraphs(person["bio"])}</div>' + links_html(person)
         if person["projects"]:
             out += '<div class="side-label">Projects</div>' + chips(
                 [(f"#projects/{pr['slug']}", pr["title"], pr["role"]) for pr in person["projects"]]
@@ -398,10 +410,10 @@ def item_html(section, item, hidden=False):
     if item.get("detail"):
         html += f'<p class="detail">{escape(item["detail"])}</p>'
     if more:
-        # Hidden items (one per person) live in a <template>: their text already
-        # appears in the leadership/member panels, so it isn't indexed twice.
-        tag = "template" if hidden else "div"
-        html += f'<{tag} class="panel">{panel_html(section, item)}</{tag}>'
+        # Hidden items (one full profile per person) are plain HTML too: the
+        # cards only show the one-liner, so this is the home page's one copy of
+        # each bio, read by search engines and shown when there's no JavaScript.
+        html += f'<div class="panel">{panel_html(section, item)}</div>'
     return html + "</article>"
 
 

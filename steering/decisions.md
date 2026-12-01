@@ -310,3 +310,14 @@ JavaScript the page is the lite view.
 and data. It also fixes a real bug: when the Three.js CDN failed, the page
 showed a loading spinner forever with no content. The lite view costs about
 36 KB on the wire with Data Saver on, against ~190 KB for the 3D view.
+
+### D-37 · One card for everyone; the full profile opens on click
+**2026-12-01 · Active (refines D-27 and D-33)**
+Leadership uses the same card as members: photo, name, role, one-liner and
+icon links. Clicking a card opens the full profile with everything
+provided: one-liner, bio, labelled links, projects and SDGs. When
+`brief` is blank, the build generates the one-liner from the bio or role.
+Full profiles are plain HTML in `#hub-content` (they were templates), so the
+bios stay readable to crawlers and to visitors without JavaScript.
+**Why:** the hub lead's call. The long leadership bios made the list hard to
+scan, and one structure is easier to keep consistent.

@@ -43,6 +43,7 @@ BIO_HINT_WORDS = 40  # shorter bios get a build hint: search and AI answers need
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+ONE_LINER_CHARS = 180
 GROUPS = {"leadership": "Hub leadership", "member": "Hub member"}
 OWNERSHIP = {"community": "Community project", "member": "Member project"}
 STATUSES = {"": "", "planned": "Planned", "active": "Active", "completed": "Completed"}
@@ -114,6 +115,22 @@ def person_summary(p):
         text += f" {p['name']} works on {joined(pr['title'] for pr in p['projects'])}"
         text += f", working towards {joined(label for _n, label in goals)}." if goals else "."
     return text
+
+
+def one_liner(p, bio):
+    """The line on a person's card: their "brief", or one generated from their
+    profile (the first bio sentence, else their role) so no card is without."""
+    brief = (p.get("brief") or "").strip()
+    if brief:
+        return brief
+    if bio:
+        # A lone initial ("Brandon T. Bande") doesn't end a sentence.
+        text = re.split(r"(?<!\b[A-Z][.])(?<=[.!?])\s+", bio[0].strip())[0]
+        if len(text) > ONE_LINER_CHARS:
+            text = text[:ONE_LINER_CHARS].rsplit(" ", 1)[0].rstrip(",;:—–-") + "…"
+        return text
+    role = p.get("role") or GROUPS.get(p.get("group"), "Hub member")
+    return f"{role} at {HUB_NAME}."
 
 
 def git(*args):
@@ -245,7 +262,7 @@ def _person(slug, w, p, reserved, errors, warnings):
         "order": p.get("order", 999),
         "role": p.get("role", ""),
         "image": image,
-        "brief": p.get("brief", "") or (bio[0] if bio else ""),
+        "brief": one_liner(p, bio),
         "bio": bio,
         "socials": socials,
         "itu": itu,

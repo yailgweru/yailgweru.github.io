@@ -324,12 +324,12 @@ The `more` fields you can set in `data.json`:
   `.content` block is loaded into the panel when it opens; until then, and
   if loading fails, the panel shows `more.fallback` (the excerpt).
 - `more.people: "leadership" | "members" | "all"` — renders the Team
-  section's people (from `data/team/`, see "People and projects"):
-  `leadership` as full-profile cards, `members` as a two-column grid,
-  `all` as both. Every card opens that person's own panel
-  (`#team/<slug>`, with a back button to the list). A blank photo falls
-  back to an initials avatar;
-  `itu` and `socials` render as an icon-link row. `more.empty` is shown when
+  section's people (from `data/team/`, see "People and projects") as a
+  two-column grid of cards (photo, name, role, one-liner, icon links), the
+  same card for leadership and members (steering D-37). Clicking one opens
+  that person's full profile (`#team/<slug>`, with a back button to the
+  list): bio, labelled links, projects and SDGs. A blank photo falls
+  back to an initials avatar. `more.empty` is shown when
   the requested group has nobody in it yet.
 - `more.form` — renders a form that writes to Firebase (see "Forms").
 - Section-level `empty` — text the holo panel shows when the section has
@@ -398,7 +398,7 @@ page when its JSON is deleted.
   "order": 1,                     // sort order within the group (optional)
   "role": "Software Engineering",
   "image": "",                    // blank = auto-detect assets/team/<slug>.jpg|.jpeg|.png|.webp
-  "brief": "One line for cards and the page description (optional; defaults to the first bio paragraph).",
+  "brief": "One line for cards and the page description (blank = generated from the first bio sentence, else the role).",
   "bio": ["Paragraph one.", "Paragraph two."],
   "projects": [],                 // optional: project slugs this person works on (adds them as a team member)
   "itu": "",                      // their ITU / AI for Good profile — must be an *.itu.int URL

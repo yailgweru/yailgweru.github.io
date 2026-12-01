@@ -12,6 +12,8 @@ What changed on the site and why it mattered. Newest first.
 - Added the four leaders' photos and four more of Malcolm's projects:
   AI-Powered Close Protection & Threat Intelligence, RiskIntel, AgriShield
   and SentinelView.
+- Cropped all seven team photos to matching squares: same head size, face
+  centred.
 
 ## 2026-11-26 · Lite view; no more endless spinner
 - The home page gained a lite view (D-36): the same content as a plain

@@ -1,0 +1,33 @@
+{
+  "name": "Anesu Mandebvu",
+  "group": "member",
+  "order": 8,
+  "role": "Member",
+  "image": "",
+  "brief": "Computer Science student building AI-powered legal tech that connects law students, lawyers and the public with free legal help.",
+  "bio": [
+    "Anesu Mandebvu is a Computer Science student and a member of the Young AI Leaders Gweru Hub who builds artificial intelligence tools for the legal field. Anesu noticed that most AI tools lack country-specific legal information, and that many people struggle to get the legal help they need.",
+    "To close that gap, Anesu co-founded LAFREBOX with Trust Maera: a legal-tech platform that brings students, lawyers and the public together in one discussion forum. It gives lawyers AI-assisted research over legal statutes, gives law students a study-focused AI assistant built for legal studies, and gives the public free legal help tools such as a clause checker that flags misleading terms in contracts."
+  ],
+  "skills": [
+    "Legal tech",
+    "Artificial intelligence",
+    "AI chatbots",
+    "Contract analysis",
+    "Web development"
+  ],
+  "affiliations": [],
+  "projects": [
+    "lafrebox"
+  ],
+  "itu": "",
+  "socials": {
+    "linkedin": "",
+    "x": "",
+    "github": "https://github.com/Anesutk",
+    "instagram": "",
+    "facebook": "",
+    "youtube": "",
+    "website": "https://anesu-portfolio.vercel.app"
+  }
+}

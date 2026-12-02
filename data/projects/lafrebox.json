@@ -1,0 +1,34 @@
+{
+  "title": "LAFREBOX",
+  "ownership": "member",
+  "owners": [
+    "anesu-mandebvu"
+  ],
+  "members": [],
+  "sdgs": [
+    16
+  ],
+  "status": "active",
+  "order": 12,
+  "summary": "LAFREBOX connects law students, lawyers and the public with free legal help through a discussion forum and AI tools grounded in country-specific law.",
+  "body": [
+    "Most AI tools lack the country-specific legal information people actually need, and many people fail to get the legal help they are looking for. LAFREBOX (Law Free Box) was built to close that gap. It was created by Anesu Mandebvu with Trust Maera.",
+    "LAFREBOX is a social forum that connects students, the public and lawyers. Lawyers get access to legal statutes and AI tools that help with legal research. Law students get a ChatGPT-style AI assistant personalised for legal studies, with tools to help them study. The public gets free legal help tools, such as a clause checker that scans contracts for misleading terms, with more tools in development."
+  ],
+  "keywords": [
+    "legal tech",
+    "access to justice",
+    "free legal help",
+    "AI legal research",
+    "contract clause checker",
+    "law students",
+    "AI chatbot"
+  ],
+  "image": "",
+  "links": [
+    {
+      "href": "https://lafrebox.vercel.app",
+      "label": "Live demo"
+    }
+  ]
+}

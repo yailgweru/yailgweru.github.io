@@ -1,0 +1,35 @@
+{
+  "title": "Pest Guard",
+  "ownership": "member",
+  "owners": [
+    "emmanuel-mamvura"
+  ],
+  "members": [],
+  "sdgs": [
+    2
+  ],
+  "status": "active",
+  "order": 13,
+  "summary": "Pest Guard is an AI pest-identification app: farmers photograph a pest they find in their crops, and the app identifies it and recommends prevention and control measures.",
+  "body": [
+    "Many small-scale and rural farmers in Zimbabwe have no easy access to agricultural extension services, professional advice or the resources needed to identify and manage crop pests. Without knowing which pest is attacking their crops, the damage it causes or how to stop it, farmers face crop losses, lower productivity, higher production costs and, in some cases, food insecurity. Pest Guard sets out to bridge that information gap, making agricultural knowledge accessible, affordable and easy to understand whatever a farmer's location or technical background.",
+    "Pest Guard is an AI-powered pest identification and advisory system built on image recognition. It draws on a dataset of agricultural pests, with images and information on their characteristics, the crops they affect and the damage they cause, used to train a machine-learning model that recognises and classifies pests from photos. A farmer simply captures or uploads a picture of an unfamiliar pest and the model analyses it, so no specialist knowledge is needed and identification is quick even far from agricultural experts.",
+    "Beyond identification, Pest Guard gives practical advice on preventing, controlling and managing each pest: the risks it poses to crops and recommended cultural, biological and other integrated pest management (IPM) practices, so farmers can act before an infestation becomes severe. The goal is a more informed and resilient farming community in Zimbabwe, with fewer preventable crop losses and higher productivity, showing how AI can solve real-world challenges in local communities."
+  ],
+  "keywords": [
+    "agritech",
+    "crop pest identification",
+    "image recognition",
+    "machine learning",
+    "integrated pest management",
+    "smallholder farmers",
+    "food security"
+  ],
+  "image": "",
+  "links": [
+    {
+      "href": "https://bulle-123-pestguard.hf.space/dashboard",
+      "label": "Live demo"
+    }
+  ]
+}

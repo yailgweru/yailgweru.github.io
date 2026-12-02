@@ -1,0 +1,38 @@
+{
+  "name": "Emmanuel M. Mamvura",
+  "group": "member",
+  "order": 9,
+  "role": "Member",
+  "image": "",
+  "brief": "Computer Science student building AI for agriculture, including Pest Guard, an app that identifies crop pests from a photo.",
+  "bio": [
+    "Emmanuel M. Mamvura is a Computer Science student and a member of the Young AI Leaders Gweru Hub, with a strong interest in software development, web technologies and innovation. Emmanuel has hands-on experience with Python, React, Next.js, Node.js and database management systems.",
+    "Emmanuel builds Pest Guard, an AI pest-identification app for small-scale and rural farmers in Zimbabwe: a farmer photographs a pest, and a machine-learning image-recognition model identifies it and recommends prevention and integrated pest management measures. Emmanuel enjoys solving real-world problems through technology, follows emerging trends closely, and aims to gain industry experience while contributing to impactful, technology-driven solutions."
+  ],
+  "skills": [
+    "Software development",
+    "Web development",
+    "Machine learning",
+    "Image recognition",
+    "Python",
+    "React",
+    "Next.js",
+    "Node.js",
+    "Databases",
+    "Agritech"
+  ],
+  "affiliations": [],
+  "projects": [
+    "pest-guard"
+  ],
+  "itu": "",
+  "socials": {
+    "linkedin": "https://www.linkedin.com/in/emmanuel-mamvura",
+    "x": "",
+    "github": "https://github.com/ManexTechnologies",
+    "instagram": "https://www.instagram.com/1_muvhimiwacho",
+    "facebook": "https://www.facebook.com/share/19vBMXvBnM/",
+    "youtube": "",
+    "website": "https://emmanuelmamvuraportfolio.netlify.app/"
+  }
+}

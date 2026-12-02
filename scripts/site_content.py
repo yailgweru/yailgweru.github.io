@@ -332,6 +332,26 @@ def _words(w, field, value, errors):
     return out
 
 
+def _hub_socials(raw, errors):
+    """data.json -> site.socials: the hub's own handle and social links.
+    Each link: icon (a file in assets/icons/), label, href; "profile": false
+    keeps it out of the hub's JSON-LD sameAs (e.g. a WhatsApp group invite)."""
+    raw = raw or {}
+    handle = str(raw.get("handle") or "").strip().lstrip("@")
+    links = []
+    for i, link in enumerate(as_list(raw.get("links"))):
+        where = f"data.json site.socials.links[{i}]"
+        if not isinstance(link, dict) or not link.get("href") or not link.get("label"):
+            errors.append(f"{where}: needs 'href' and 'label'")
+            continue
+        errors.check_url(where, link["href"])
+        icon = link.get("icon", "")
+        if icon and not (ROOT / "assets" / "icons" / icon).is_file():
+            errors.append(f"{where}: icon 'assets/icons/{icon}' does not exist")
+        links.append({"href": link["href"], "label": link["label"], "icon": icon, "profile": link.get("profile", True) is not False})
+    return {"handle": handle, "links": links}
+
+
 def _people_refs(w, field, slugs, people, errors):
     refs, seen = [], set()
     for slug in as_list(slugs):
@@ -478,6 +498,7 @@ def load():
     errors, warnings = _Errors(), []
     data = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
 
+    data["site"]["socials"] = _hub_socials(data["site"].get("socials"), errors)
     team_section = next((s for s in data["sections"] if s.get("id") == "team"), {})
     reserved = {slugify(it.get("label", "")) for it in team_section.get("items", [])}
     people = {slug: _person(slug, w, p, reserved, errors, warnings) for slug, w, p in _read_dir("team", errors)}
@@ -532,6 +553,11 @@ def load():
             if "images" not in more and is_local_image(more.get("image")):
                 more["images"] = variants(more["image"], HERO_WIDTHS)
                 thumb_dirs.add((Path(more["image"]).parent / "thumbs").as_posix())
+    # An item with "more": {"socials": true} shows the hub's social links.
+    for s in sections:
+        for item in s.get("items", []):
+            if (item.get("more") or {}).get("socials") is True:
+                item["more"]["socials"] = data["site"]["socials"]
     for path in cleanup(sorted(thumb_dirs)):
         print(f"  removed unused thumbnail {path}")
 

@@ -6,6 +6,42 @@
       "tagline": "Gweru Hub · Zimbabwe"
     },
     "hint": "Drag to look around · tap a glowing shape to open it",
+    "socials": {
+      "handle": "yail.gweru",
+      "links": [
+        {
+          "icon": "instagram.svg",
+          "label": "Instagram · @yail.gweru",
+          "href": "https://www.instagram.com/yail.gweru"
+        },
+        {
+          "icon": "x.svg",
+          "label": "X · @YailGweru",
+          "href": "https://x.com/YailGweru"
+        },
+        {
+          "icon": "linkedin.svg",
+          "label": "LinkedIn · yail-gweru",
+          "href": "https://www.linkedin.com/company/yail-gweru"
+        },
+        {
+          "icon": "facebook.svg",
+          "label": "Facebook · Young AI Leaders Gweru Hub",
+          "href": "https://www.facebook.com/people/Young-AI-Leaders-Gweru-Hub/61581693572118/"
+        },
+        {
+          "icon": "whatsapp.svg",
+          "label": "WhatsApp group",
+          "href": "https://chat.whatsapp.com/EBCOvzQD2aCLye0uwC4Lpi",
+          "profile": false
+        },
+        {
+          "icon": "linktree.svg",
+          "label": "Linktree · yail.gweru",
+          "href": "https://linktr.ee/yail.gweru"
+        }
+      ]
+    },
     "guide": {
       "title": "How to explore the hub",
       "steps": [
@@ -184,7 +220,14 @@
         },
         {
           "label": "Social media",
-          "detail": "Follow the Gweru Hub on LinkedIn, X and Instagram for events, workshops and project updates."
+          "detail": "Find us as @yail.gweru on Instagram, X, LinkedIn and Facebook for events, workshops and project updates, or join our WhatsApp group.",
+          "more": {
+            "title": "@yail.gweru",
+            "body": [
+              "Follow Young AI Leaders Gweru Hub as @yail.gweru for event announcements, workshop recaps and member project updates from Gweru, Zimbabwe. Join the WhatsApp group to hear about sessions first."
+            ],
+            "socials": true
+          }
         },
         {
           "label": "Find us",

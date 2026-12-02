@@ -340,6 +340,14 @@ The `more` fields you can set in `data.json`:
   back to a default person icon (`DEFAULT_AVATAR` in `site_content.py`). `more.empty` is shown when
   the requested group has nobody in it yet.
 - `more.form` — renders a form that writes to Firebase (see "Forms").
+- `more.socials: true` — renders the hub's own social links as labelled
+  icon chips under "Follow @<handle>". They live in `data.json` →
+  `site.socials`: a `handle` (`yail.gweru`) and `links` of
+  `{ "icon", "label", "href" }` (icons from `assets/icons/`). Every link
+  except those marked `"profile": false` (the WhatsApp group invite) also
+  goes into the hub's Organization JSON-LD `sameAs`, and all of them into
+  `llms.txt`. The source of truth is the hub's Linktree,
+  `https://linktr.ee/yail.gweru`.
 - Section-level `empty` — text the holo panel shows when the section has
   no items (Blogs and Projects use it while they're empty).
 - Item-level `group` — consecutive items with the same `group` get a small

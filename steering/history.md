@@ -3,6 +3,9 @@
 What changed on the site and why it mattered. Newest first.
 
 ## 2026-12-02 · How-to guide on the home page; Projects filter fixed
+- Contact → Social media now opens a panel titled @yail.gweru with the
+  hub's Instagram, X, LinkedIn, Facebook, WhatsApp group and Linktree
+  (D-39). Search engines get the same profiles through the hub's JSON-LD.
 - First-time visitors to the 3D view now get a floating "How to explore the
   hub" card (drag, zoom, tap a glowing shape), dismissed with "Got it" or
   their first tap on a section. The hint pill now says "tap a glowing

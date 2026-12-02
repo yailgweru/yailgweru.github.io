@@ -101,10 +101,10 @@ automatically from Luma into the Events section, or (c) something else? Who
 writes and publishes the posts?
 
 **Q10. Team presence.** The photo folder (`assets/team/`) is ready. Still
-needed: at least 2 social links for each leader, working ITU
-profile URLs for Mukudzeishe and the three members (D-33; the build lists
-who is missing what), and the hub's social media URLs (the Contact section mentions
-LinkedIn, X and Instagram but links to none of them).
+needed: at least 2 social links for Linda, Webnergy and Mukudzeishe,
+working ITU profile URLs for Mukudzeishe and the five members, and photos
+for Anesu and Emmanuel (D-33; the build lists who is missing what). The
+hub's own socials are done (D-39).
 
 **Q11. Firebase project.** Someone needs to create the Firebase project (or
 choose an existing one), paste its web config into `data.json`, and deploy

@@ -36,6 +36,10 @@ def main():
         out += [one_line(seo["intro"]), ""]
 
     facts = [f"- Website: {SITE_ROOT}/", f"- Location: {HUB_PLACE}", f"- Network: {NETWORK_NAME}, {NETWORK_PARENT}"]
+    socials = site.site.get("socials") or {}
+    if socials.get("handle"):
+        facts.append(f"- Social media handle: @{socials['handle']}")
+    facts += [f"- {l['label']}: {l['href']}" for l in socials.get("links", []) if l["profile"]]
     for item in section(site.sections, "contact")["items"]:
         email = EMAIL_RE.search(item.get("detail", ""))
         if email:

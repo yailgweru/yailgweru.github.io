@@ -107,12 +107,13 @@ def build_jsonld_block(site, team=()):
             "@type": "Organization",
             "@id": canonical + "#organization",
             "name": f"{site.get('brand', {}).get('name', '')} — Gweru Hub",
-            "alternateName": ["Young AI Leaders Gweru", "YAL Gweru Hub"],
+            "alternateName": ["Young AI Leaders Gweru", "YAL Gweru Hub", "YAIL Gweru"]
+            + ([(site.get("socials") or {})["handle"]] if (site.get("socials") or {}).get("handle") else []),
             "url": canonical,
             "logo": {"@type": "ImageObject", "url": LOGO_ABS},
             "image": image,
             "description": description,
-            "sameAs": ["https://luma.com/user/yailgweru"],
+            "sameAs": ["https://luma.com/user/yailgweru"] + [l["href"] for l in (site.get("socials") or {}).get("links", []) if l["profile"]],
             "areaServed": [{"@type": "Country", "name": "Zimbabwe"}, {"@type": "Place", "name": "Southern Africa"}],
             "location": {
                 "@type": "Place",
@@ -392,6 +393,15 @@ def panel_html(section, item):
         if project["keywords"]:
             out += '<div class="side-label">Topics</div>' + paragraphs([" · ".join(project["keywords"])])
         out += "".join(f'<a class="side-link" {link_attrs(l["href"])}>{escape(l["label"])}</a>' for l in project["links"])
+    hub = more.get("socials")
+    if isinstance(hub, dict) and hub["links"]:
+        label = f"Follow @{hub['handle']}" if hub["handle"] else "Follow the hub"
+        out += f'<div class="side-label">{escape(label)}</div><div class="owner-list hub-socials">' + "".join(
+            f'<a {link_attrs(l["href"])}>'
+            + (f'<img data-src="assets/icons/{e(l["icon"])}" width="14" height="14" alt="">' if l["icon"] else "")
+            + f'{escape(l["label"])}</a>'
+            for l in hub["links"]
+        ) + "</div>"
     if more.get("people"):
         out += people_html(more, section)
     if more.get("fetch"):

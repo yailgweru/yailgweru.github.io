@@ -337,3 +337,14 @@ footprint for SEO. Named organisations and topics are how search and
 answer engines connect a person to "Midlands State University", "Gweru",
 "computer vision" and similar queries; the default icon was the hub lead's
 call.
+
+### D-39 · The hub's socials come from its Linktree; the handle is @yail.gweru
+**2026-12-02 · Active (answers part of Q10)**
+The hub's social links (Instagram, X, LinkedIn, Facebook, the WhatsApp
+group and the Linktree itself) are kept in `data.json` → `site.socials`,
+copied from https://linktr.ee/yail.gweru, under the handle @yail.gweru.
+They show in Contact → Social media and, except the WhatsApp invite, in
+the hub's Organization JSON-LD `sameAs`, alongside Luma.
+**Why:** the hub lead's call. `sameAs` profiles are how search engines tie
+the site to the hub's accounts elsewhere, and one handle everywhere makes
+the hub easy to find.

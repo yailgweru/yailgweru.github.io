@@ -5,7 +5,16 @@
       "name": "Young AI Leaders",
       "tagline": "Gweru Hub · Zimbabwe"
     },
-    "hint": "Drag to rotate · tap an anchor to focus",
+    "hint": "Drag to look around · tap a glowing shape to open it",
+    "guide": {
+      "title": "How to explore the hub",
+      "steps": [
+        "Drag (or swipe) to look around the city.",
+        "Scroll or pinch to zoom in and out.",
+        "Tap a glowing shape to open that section: Team, Projects, Events and more."
+      ],
+      "button": "Got it"
+    },
     "seo": {
       "title": "Young AI Leaders Gweru | Youth AI Hub — Zimbabwe & Southern Africa",
       "h1": "Young AI Leaders Gweru Hub — Youth AI, Tech & Social Innovation in Gweru, Zimbabwe & Southern Africa",

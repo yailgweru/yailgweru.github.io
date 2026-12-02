@@ -246,6 +246,33 @@
   }
   .hint.hidden { opacity: 0; }
 
+  /* Floating first-visit guide (3D view only; prerendered with the brand bar). */
+  .guide {
+    position: fixed; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 25;
+    width: min(340px, calc(100vw - 32px)); transform: translateX(-50%);
+    padding: 14px 16px 16px; border-radius: 12px; color: #d8f8ff;
+    background: rgba(6,24,32,.88); border: 1px solid rgba(107,232,255,.6);
+    box-shadow: 0 0 26px rgba(107,232,255,.25); backdrop-filter: blur(10px);
+    animation: guideIn .5s ease both, guideFloat 4.5s ease-in-out .5s infinite;
+  }
+  .guide[hidden] { display: none; }
+  .guide .g-title { font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #6be8ff; margin-bottom: 10px; }
+  .guide ol { list-style: none; counter-reset: g; display: grid; gap: 8px; margin: 0 0 14px; padding: 0; }
+  .guide li { counter-increment: g; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5; }
+  .guide li::before {
+    content: counter(g); flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+    color: #06121a; background: #6be8ff; margin-top: 1px;
+  }
+  .guide .g-ok {
+    width: 100%; min-height: 40px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600;
+    letter-spacing: 1px; color: #6be8ff; background: rgba(107,232,255,.1); border: 1px solid rgba(107,232,255,.55);
+  }
+  .guide .g-ok:hover, .guide .g-ok:focus-visible { background: rgba(107,232,255,.2); }
+  @keyframes guideIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  @keyframes guideFloat { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -6px); } }
+  @media (prefers-reduced-motion: reduce) { .guide { animation: none; } }
+
   #tooltip {
     position: fixed; z-index: 30; pointer-events: none; opacity: 0;
     transform: translate(-50%, -140%); transition: opacity .15s;
@@ -518,7 +545,7 @@
      Also what the page shows without JavaScript (<html> starts with .view-lite).
      Panel classes (.profile, .side-label, .side-form, …) keep their sidebar styles. */
   html.view-lite, html.view-lite body { height: auto; overflow: visible; }
-  .view-lite #loader, .view-lite #scene-canvas, .view-lite .hint, .view-lite #tooltip,
+  .view-lite #loader, .view-lite #scene-canvas, .view-lite .hint, .view-lite .guide, .view-lite #tooltip,
   .view-lite #holo, .view-lite #view-switch { display: none; }
   .view-lite .brand {
     position: relative; top: auto; left: auto; width: min(688px, calc(100% - 32px));
@@ -594,7 +621,8 @@
     <div class="t2">Gweru Hub · Zimbabwe</div>
   </div>
 </div>
-<div class="hint" id="hint">Drag to rotate · tap an anchor to focus</div>
+<div class="hint" id="hint">Drag to look around · tap a glowing shape to open it</div>
+<aside class="guide" id="guide" aria-label="How to explore the hub" hidden><div class="g-title">How to explore the hub</div><ol><li>Drag (or swipe) to look around the city.</li><li>Scroll or pinch to zoom in and out.</li><li>Tap a glowing shape to open that section: Team, Projects, Events and more.</li></ol><button type="button" class="g-ok" id="guide-ok">Got it</button></aside>
 <!-- INLINE-BRAND:END -->
 <div id="tooltip">Drag me to view</div>
 
@@ -1374,8 +1402,10 @@ texLoader.load(window.__LOGO_DATA_URI__ || 'assets/logo.png', function (logoTex)
     logoHolder.add(face);
   });
   document.getElementById('loader').classList.add('done');
+  markSceneReady();
 }, undefined, function () {
   document.getElementById('loader').classList.add('done');
+  markSceneReady();
 });
 });
 
@@ -1441,6 +1471,25 @@ const holoSub = document.getElementById('holo-sub');
 const holoItems = document.getElementById('holo-items');
 const hint = document.getElementById('hint');
 
+// Floating first-visit guide: shown once the scene is ready, hidden while a
+// section is open, and gone for good after "Got it" or the first anchor tap.
+const guide = document.getElementById('guide');
+let guideSeen = false, sceneReady = false;
+try { guideSeen = localStorage.getItem('hub-guide') === 'seen'; } catch (e) {}
+function syncGuide() {
+  if (!guide) return;
+  guide.hidden = guideSeen || !sceneReady || !!focused;
+  // The small hint pill says the same thing; keep one on screen at a time.
+  hint.classList.toggle('hidden', !!focused || !guide.hidden);
+}
+function dismissGuide() {
+  guideSeen = true;
+  try { localStorage.setItem('hub-guide', 'seen'); } catch (e) {}
+  syncGuide();
+}
+function markSceneReady() { sceneReady = true; syncGuide(); }
+if (guide) document.getElementById('guide-ok').addEventListener('click', dismissGuide);
+
 let hovered = null;
 let camTween = null;
 
@@ -1458,7 +1507,7 @@ function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2)
 
 function focusSection(group) {
   focused = group;
-  hint.classList.add('hidden');
+  syncGuide();
   const p = group.position;
   const toTheta = Math.atan2(p.x, p.z);
   const toPhi = Math.max(orbit.minPhi, Math.min(orbit.maxPhi, Math.acos(Math.max(-1, Math.min(1, (p.y - p.y * 0.4) / 6))) ));
@@ -1472,7 +1521,7 @@ function unfocus() {
   closeHolo();
   closeSide();
   focused = null;
-  hint.classList.remove('hidden');
+  syncGuide();
   history.replaceState(null, '', location.pathname + location.search);
   tweenCamera(orbit.theta, 1.42, isMobile ? 16.5 : 13.25, new THREE.Vector3(0, 1.8, 0), 900);
 }
@@ -1590,6 +1639,7 @@ canvas.addEventListener('pointerup', function (e) {
     const hits = raycaster.intersectObjects(anchorMeshes);
     if (hits.length) {
       const grp = hits[0].object.parent;
+      dismissGuide();  // they've found the anchors: no need for the guide again
       if (focused === grp) { unfocus(); }
       else { closeHolo(); closeSide(); focusSection(grp); }
     } else if (focused) {

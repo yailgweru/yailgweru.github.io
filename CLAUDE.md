@@ -303,6 +303,14 @@ Mini–style browsers too.
 Because the lite view shows the prerendered panels as page content, panel
 markup has to read well inline as well as in the sidebar.
 
+**First-visit guide (3D view only):** a floating "How to explore the hub"
+card with numbered steps and a "Got it" button, prerendered with the brand
+bar from `data.json` → `site.guide` (`title`, `steps`, `button`). It shows
+once the scene is ready, hides while a section is open, and goes away for
+good (`localStorage` `hub-guide`) after "Got it" or the visitor's first
+anchor tap; after that the small `site.hint` pill takes over. Edit the
+wording in `data.json`, never in `index.html`.
+
 ## Read-more sidebar (data-driven)
 
 Any item in a `data.json` section can carry a `more` object — clicking that

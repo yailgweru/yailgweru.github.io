@@ -151,6 +151,21 @@ def build_brand_block(site):
         f'  <div>\n    <div class="t1">{escape(brand.get("name", ""))}</div>\n    <div class="t2">{escape(brand.get("tagline", ""))}</div>\n  </div>\n'
         "</div>\n"
         f'<div class="hint" id="hint">{escape(site.get("hint", ""))}</div>'
+        + guide_html(site.get("guide") or {})
+    )
+
+
+def guide_html(guide):
+    """The floating first-visit guide (3D view only). Starts hidden: the page
+    shows it once the scene is ready, unless the visitor dismissed it before
+    (see the guide code in index.html)."""
+    if not guide.get("steps"):
+        return ""
+    steps = "".join(f"<li>{escape(t)}</li>" for t in guide["steps"])
+    return (
+        f'\n<aside class="guide" id="guide" aria-label="{e(guide.get("title", "How to explore"))}" hidden>'
+        f'<div class="g-title">{escape(guide.get("title", "How to explore"))}</div><ol>{steps}</ol>'
+        f'<button type="button" class="g-ok" id="guide-ok">{escape(guide.get("button", "Got it"))}</button></aside>'
     )
 
 

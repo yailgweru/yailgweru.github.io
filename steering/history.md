@@ -2,6 +2,14 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-02 · How-to guide on the home page; Projects filter fixed
+- First-time visitors to the 3D view now get a floating "How to explore the
+  hub" card (drag, zoom, tap a glowing shape), dismissed with "Got it" or
+  their first tap on a section. The hint pill now says "tap a glowing
+  shape" instead of the jargon "anchor".
+- Fixed: a long Projects list ran off the screen, so filter results seemed
+  to come and go. The list now scrolls inside its panel under the filters.
+
 ## 2026-12-02 · Two more members; richer search footprint
 - Added Anesu Mandebvu and Emmanuel M. Mamvura as members, with their
   projects LAFREBOX (with Trust Maera, who isn't on the team yet) and Pest

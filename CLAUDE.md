@@ -329,7 +329,7 @@ The `more` fields you can set in `data.json`:
   same card for leadership and members (steering D-37). Clicking one opens
   that person's full profile (`#team/<slug>`, with a back button to the
   list): bio, labelled links, projects and SDGs. A blank photo falls
-  back to an initials avatar. `more.empty` is shown when
+  back to a default person icon (`DEFAULT_AVATAR` in `site_content.py`). `more.empty` is shown when
   the requested group has nobody in it yet.
 - `more.form` — renders a form that writes to Firebase (see "Forms").
 - Section-level `empty` — text the holo panel shows when the section has
@@ -400,6 +400,12 @@ page when its JSON is deleted.
   "image": "",                    // blank = auto-detect assets/team/<slug>.jpg|.jpeg|.png|.webp
   "brief": "One line for cards and the page description (blank = generated from the first bio sentence, else the role).",
   "bio": ["Paragraph one.", "Paragraph two."],
+  "skills": ["Computer vision", "Python"],   // optional focus areas -> "Focus areas", JSON-LD knowsAbout, keywords
+  "affiliations": [               // optional organisations outside the hub (only ones their bio states)
+    { "name": "Midlands State University", "relation": "student",   // student | alumni | staff | member
+      "role": "",                 // optional title there ("Secretary", "IT technician")
+      "url": "https://www.msu.ac.zw/", "sameAs": "https://en.wikipedia.org/wiki/Midlands_State_University" }
+  ],
   "projects": [],                 // optional: project slugs this person works on (adds them as a team member)
   "itu": "",                      // their ITU / AI for Good profile — must be an *.itu.int URL
   "socials": {                    // full https:// URLs; leave unused ones blank
@@ -435,6 +441,15 @@ extra work:
 - a `member` entry in the home page's Organization JSON-LD, a line in
   `llms.txt`, and their photo in `sitemap.xml`.
 
+`skills` and `affiliations` add a "Focus areas" line and labelled
+"Studies at" / "Works at" / "Graduated from" / "Member of" facts, extend
+the factual summary sentence, and become JSON-LD `knowsAbout` and
+`affiliation` / `worksFor` / `alumniOf` / `memberOf` (a `Role` when a title
+is given). Give an organisation a `url` and a `sameAs` (e.g. its Wikipedia
+page) where one exists: that is what lets search engines connect the person
+to it. A project's `keywords` and live links (`sameAs`), its status
+(`creativeWorkStatus`) and a breadcrumb go into its JSON-LD.
+
 What makes the most difference is in the person's file: a photo, a 60–150
 word bio, the ITU profile and real social links (`sameAs` is how search
 engines connect the page to the same person elsewhere). The build lists
@@ -453,6 +468,7 @@ everyone missing any of these.
   "order": 1,
   "summary": "One line — shown in lists, bold on the page (required).",
   "body": ["Paragraph one.", "Paragraph two."],
+  "keywords": ["computer vision", "edtech"], // optional topics -> "Topics" line, meta keywords, JSON-LD keywords, llms.txt
   "image": "",                    // blank = auto-detect assets/projects/<slug>.*; images are optional
   "links": [{ "href": "https://…", "label": "Repo →" }]
 }

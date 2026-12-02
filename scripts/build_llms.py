@@ -14,7 +14,7 @@ D-31). Run via `python scripts/update_site.py`.
 """
 import re
 
-from site_content import HUB_NAME, HUB_PLACE, NETWORK_NAME, NETWORK_PARENT, OWNERSHIP, ROOT, SITE_ROOT, load, person_summary
+from site_content import HUB_NAME, HUB_PLACE, NETWORK_NAME, NETWORK_PARENT, OWNERSHIP, ROOT, SITE_ROOT, joined, load, person_summary
 
 LLMS_TXT = ROOT / "llms.txt"
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
@@ -52,7 +52,10 @@ def main():
         out += ["## Projects", ""]
         for pr in site.projects:
             goals = ", ".join(g["label"] for g in pr["sdgs"])
-            out.append(f"- [{pr['title']}]({SITE_ROOT}/{pr['page']}): {OWNERSHIP[pr['ownership']]} ({goals}). {one_line(pr['summary'])}")
+            names = joined(o["name"] for o in pr["owners"]) if pr["owners"] else ""
+            by = f" by {names}" if names else ""
+            topics = f" Topics: {', '.join(pr['keywords'])}." if pr["keywords"] else ""
+            out.append(f"- [{pr['title']}]({SITE_ROOT}/{pr['page']}): {OWNERSHIP[pr['ownership']]}{by} ({goals}). {one_line(pr['summary'])}{topics}")
         out.append("")
 
     if site.posts:

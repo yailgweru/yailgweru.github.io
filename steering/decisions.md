@@ -321,3 +321,19 @@ Full profiles are plain HTML in `#hub-content` (they were templates), so the
 bios stay readable to crawlers and to visitors without JavaScript.
 **Why:** the hub lead's call. The long leadership bios made the list hard to
 scan, and one structure is easier to keep consistent.
+
+### D-38 · Focus areas, affiliations and topics feed search and AI answers
+**2026-12-02 · Active (builds on D-35)**
+People can list `skills` (focus areas) and `affiliations` (organisations
+outside the hub, with their relation and title); projects can list
+`keywords`. Each shows as visible text (sidebar panel, standalone page) and
+goes into the factual summary sentence, meta keywords, `llms.txt` and
+JSON-LD (`knowsAbout`, `affiliation`/`worksFor`/`alumniOf`/`memberOf`,
+project `keywords`, `creativeWorkStatus`, `sameAs` for live demos, and a
+`BreadcrumbList`). Only facts the person's own bio states are used.
+People without a photo show a default person icon, not their initials.
+**Why:** the hub lead asked to heavily optimise each member's digital
+footprint for SEO. Named organisations and topics are how search and
+answer engines connect a person to "Midlands State University", "Gweru",
+"computer vision" and similar queries; the default icon was the hub lead's
+call.

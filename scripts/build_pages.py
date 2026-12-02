@@ -32,7 +32,7 @@ from html import escape
 
 from images import largest, srcset
 from site_content import (
-    GROUPS, HUB_NAME, HUB_PLACE, LOGO_ALT, NETWORK_NAME, NETWORK_PARENT, ORG_ID, ORG_NAME, OWNERSHIP, ROOT,
+    AFFILIATIONS, DEFAULT_AVATAR, GROUPS, HUB_NAME, HUB_PLACE, LOGO_ALT, NETWORK_NAME, NETWORK_PARENT, ORG_ID, ORG_NAME, OWNERSHIP, ROOT,
     SHARE_IMAGE_ABS, SHARE_IMAGE_SIZE, SITE_ROOT, STATUSES, created, is_external, lastmod, load, person_links,
     person_summary,
 )
@@ -47,9 +47,6 @@ def clip(text, limit=158):
         return text
     return text[:limit].rsplit(" ", 1)[0].rstrip(",;:—-") + "…"
 
-
-def initials(name):
-    return "".join(w[0] for w in name.split()[:2]).upper() or "?"
 
 
 def abs_url(path):
@@ -118,7 +115,7 @@ def person_page(p):
     elif p["image"]:  # an external photo URL
         photo = f'<img class="photo" src="{a(rel_src(p["image"]))}" width="96" height="96" alt="{a(alt)}">'
     else:
-        photo = f'<div class="avatar" aria-hidden="true">{escape(initials(p["name"]))}</div>'
+        photo = f'<div class="avatar" aria-hidden="true">{DEFAULT_AVATAR}</div>'
     role = f'<div class="role">{escape(p["role"])}</div>' if p["role"] else ""
     modified = lastmod(p["source"], p["image"] if p["photo"] else "")
     summary = person_summary(p)
@@ -140,6 +137,16 @@ def person_page(p):
         facts.append(("Role", escape(p["role"])))
     facts.append(("Membership", f"{escape(GROUPS[p['group']])}, {escape(HUB_NAME)}"))
     facts.append(("Hub location", escape(HUB_PLACE)))
+    for rel, (label, _prop) in AFFILIATIONS.items():
+        orgs = [x for x in p["affiliations"] if x["relation"] == rel]
+        if orgs:
+            facts.append((label, " · ".join(
+                (f'{escape(x["role"])}, ' if x["role"] else "")
+                + (f'<a href="{a(x["url"])}" target="_blank" rel="noopener">{escape(x["name"])}</a>' if x["url"] else escape(x["name"]))
+                for x in orgs
+            )))
+    if p["skills"]:
+        facts.append(("Focus areas", escape(" · ".join(p["skills"]))))
     facts.append(("Network", f"{escape(NETWORK_NAME)}, {escape(NETWORK_PARENT)}"))
     if goals:
         facts.append(("Works towards", " · ".join(
@@ -173,8 +180,22 @@ def person_page(p):
     same_as = [href for href, _icon, _label in links]
     if same_as:
         person["sameAs"] = same_as
-    if goals:
-        person["knowsAbout"] = [goals[n]["label"] for n in sorted(goals)]
+    knows = p["skills"] + [goals[n]["label"] for n in sorted(goals)]
+    if knows:
+        person["knowsAbout"] = knows
+    for x in p["affiliations"]:
+        educational = x["relation"] in ("student", "alumni") or "University" in x["name"]
+        org = {"@type": "EducationalOrganization" if educational else "Organization", "name": x["name"]}
+        if x["url"]:
+            org["url"] = x["url"]
+        if x["sameAs"]:
+            org["sameAs"] = x["sameAs"]
+        prop = AFFILIATIONS[x["relation"]][1]
+        if x["role"]:
+            # schema.org Role: the person's title within that organisation.
+            org = {"@type": "Role", "roleName": x["role"], prop: org}
+        current = person.get(prop)
+        person[prop] = ([] if current is None else current if isinstance(current, list) else [current]) + [org]
     title = f"{p['name']} — {p['role']}" if p["role"] else p["name"]
     ld = {
         "@context": "https://schema.org",
@@ -205,7 +226,7 @@ def person_page(p):
 
     description = clip(f"{p['name']}{', ' + p['role'] if p['role'] else ''} at {HUB_NAME}, a youth-led AI community in Gweru, Zimbabwe. {p['brief']}")
     keywords = [p["name"], f"{p['name']} {HUB_NAME}", p["role"], HUB_NAME, "Young AI Leaders Gweru", "AI Zimbabwe", "Gweru tech hub"]
-    keywords += [pr["title"] for pr in p["projects"]]
+    keywords += [pr["title"] for pr in p["projects"]] + p["skills"] + [x["name"] for x in p["affiliations"]]
     return render({
         "GENERATED_NOTE": f"{MARKER} from data/team/{p['slug']}.json — edit the JSON, not this file. -->",
         "TITLE_TAG": escape(f"{title} | {HUB_NAME}"),
@@ -261,6 +282,7 @@ def project_page(p):
         )
         + "    <h2>UN Sustainable Development Goals</h2>\n"
         + sdg_list(p["sdgs"])
+        + (f'    <h2>Topics</h2>\n    <p>{escape(" · ".join(p["keywords"]))}</p>\n' if p["keywords"] else "")
         + "  </div>"
     )
 
@@ -281,8 +303,15 @@ def project_page(p):
         "locationCreated": {"@type": "Place", "name": "Gweru, Midlands Province, Zimbabwe"},
         "genre": label,
         "about": [{"@type": "Thing", "name": g["label"], "url": g["url"]} for g in p["sdgs"]],
-        "keywords": ", ".join(g["label"] for g in p["sdgs"]),
+        "keywords": ", ".join(p["keywords"] + [g["label"] for g in p["sdgs"]]),
+        "inLanguage": "en",
+        "isPartOf": {"@id": SITE_ROOT + "/#website"},
     }
+    if p["status"]:
+        work["creativeWorkStatus"] = STATUSES[p["status"]]
+    if p["links"]:
+        # Live demos and repos are the project itself elsewhere on the web.
+        work["sameAs"] = [l["href"] for l in p["links"]]
     contributors = ([] if p["ownership"] == "member" else p["owners"]) + p["members"]
     if contributors:
         work["contributor"] = [{"@type": "Person", "@id": f"{SITE_ROOT}/{c['page']}#person", "name": c["name"], "url": f"{SITE_ROOT}/{c['page']}"} for c in contributors]
@@ -298,14 +327,28 @@ def project_page(p):
         "TITLE_TAG": escape(f"{p['title']} — {label} | Young AI Leaders Gweru Hub"),
         "OG_TITLE": escape(p["title"], quote=True),
         "DESCRIPTION": escape(clip(f"{p['summary']} A {label.lower()} of Young AI Leaders Gweru Hub, Zimbabwe."), quote=True),
-        "KEYWORDS": escape(", ".join([p["title"], label, "Young AI Leaders Gweru", "AI Zimbabwe", "AI projects Zimbabwe"] + [g["label"] for g in p["sdgs"]]), quote=True),
+        "KEYWORDS": escape(", ".join(
+            [p["title"], label, "Young AI Leaders Gweru", "AI Zimbabwe", "AI projects Zimbabwe"]
+            + [o["name"] for o in p["owners"] + p["members"]] + p["keywords"] + [g["label"] for g in p["sdgs"]]
+        ), quote=True),
         "CANONICAL": canonical,
         "OG_TYPE": "article",
         "IMAGE_ABS": SHARE_IMAGE_ABS,
         "IMAGE_W": str(SHARE_IMAGE_SIZE[0]),
         "IMAGE_H": str(SHARE_IMAGE_SIZE[1]),
         "IMAGE_ALT": LOGO_ALT,
-        "JSON_LD": json.dumps(work, indent=2, ensure_ascii=False),
+        "JSON_LD": json.dumps({"@context": "https://schema.org", "@graph": [
+            {k: v for k, v in work.items() if k != "@context"},
+            {
+                "@type": "BreadcrumbList",
+                "@id": canonical + "#breadcrumb",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": HUB_NAME, "item": SITE_ROOT + "/"},
+                    {"@type": "ListItem", "position": 2, "name": "Projects", "item": SITE_ROOT + "/#projects"},
+                    {"@type": "ListItem", "position": 3, "name": p["title"], "item": canonical},
+                ],
+            },
+        ]}, indent=2, ensure_ascii=False),
         "BACK_HREF": f"../#projects/{p['slug']}",
         "KICKER": label,
         "MAIN_HTML": main,

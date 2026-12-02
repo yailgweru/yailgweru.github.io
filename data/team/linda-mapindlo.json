@@ -8,6 +8,23 @@
   "bio": [
     "Linda Mapindlo is a law student at Midlands State University with a strong passion for social justice, youth empowerment, and climate advocacy. Her work focuses on promoting legal awareness, digital safety, and environmental rights within communities. She is committed to using the law as a tool to educate, protect, and inspire young people across Zimbabwe."
   ],
+  "skills": [
+    "Law",
+    "Legal awareness",
+    "Digital safety",
+    "Social justice",
+    "Youth empowerment",
+    "Climate advocacy",
+    "Environmental rights"
+  ],
+  "affiliations": [
+    {
+      "name": "Midlands State University",
+      "url": "https://www.msu.ac.zw/",
+      "sameAs": "https://en.wikipedia.org/wiki/Midlands_State_University",
+      "relation": "student"
+    }
+  ],
   "projects": [],
   "itu": "https://aiforgood.itu.int/speaker/linda-mapindlo/",
   "socials": {

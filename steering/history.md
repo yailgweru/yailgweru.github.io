@@ -2,6 +2,17 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-02 · Two more members; richer search footprint
+- Added Anesu Mandebvu and Emmanuel M. Mamvura as members, with their
+  projects LAFREBOX (with Trust Maera, who isn't on the team yet) and Pest
+  Guard. Emmanuel's photo was a private Google Drive link and Darrell's ITU
+  link still returns 404, so neither is on the site yet.
+- Every person now has focus areas, and organisations where their bio names
+  them (Midlands State University, Black Python Devs, Youth CEOs Network of
+  Zimbabwe, Primlet Media); every project has topics. All of it reaches the
+  pages, JSON-LD and `llms.txt` (D-38).
+- People without a photo show a default person icon instead of initials.
+
 ## 2026-12-01 · One card for leadership and members
 - Leadership now uses the members' card, and clicking any card opens the
   full profile (D-37). Profiles list labelled links.

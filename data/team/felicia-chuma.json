@@ -8,6 +8,14 @@
   "bio": [
     "Felicia Chuma is a Data Science student passionate about artificial intelligence, technology and innovation. She is currently developing Vision-SL, a computer vision project exploring the use of AI in Zimbabwe Sign Language learning. She is driven by a desire to build practical, impactful technology solutions that address real-world challenges, particularly within African communities."
   ],
+  "skills": [
+    "Data science",
+    "Artificial intelligence",
+    "Computer vision",
+    "Few-shot learning",
+    "Sign language technology"
+  ],
+  "affiliations": [],
   "projects": [
     "vision-sl"
   ],

@@ -10,6 +10,33 @@
     "Beyond the classroom, Webnergy led the Data Science Zimbabwe Midlands State University Chapter as President from January to October 2026, and is a Black Python Devs student ambassador. Since March 2025 he has also served as Secretary of the Youth CEOs Network of Zimbabwe, handling administration and company secretarial work.",
     "A quick learner and strong team player, Webnergy is always ready to take on new challenges and is eager to explore meaningful opportunities in the tech industry."
   ],
+  "skills": [
+    "Artificial intelligence",
+    "Machine learning",
+    "Software development",
+    "Python",
+    "Java",
+    "Student leadership"
+  ],
+  "affiliations": [
+    {
+      "name": "Midlands State University",
+      "url": "https://www.msu.ac.zw/",
+      "sameAs": "https://en.wikipedia.org/wiki/Midlands_State_University",
+      "relation": "student"
+    },
+    {
+      "name": "Black Python Devs",
+      "relation": "member",
+      "role": "Student Ambassador",
+      "url": "https://blackpythondevs.com/"
+    },
+    {
+      "name": "Youth CEOs Network of Zimbabwe",
+      "relation": "member",
+      "role": "Secretary"
+    }
+  ],
   "projects": [],
   "itu": "https://aiforgood.itu.int/speaker/webnergy-simango/",
   "socials": {

@@ -82,10 +82,11 @@ That breaks down into:
   someone submits a form, and images are tinified thumbnails that load only
   when they're needed (D-34).
 
-## Where things stand (2026-12-01)
+## Where things stand (2026-12-02)
 
 - **Content:** 4 leaders (with photos, no socials yet; 3 have ITU profiles),
-  3 members with photos and socials, 1 community and 10 member projects, no blog posts (the launch post was removed), and
+  5 members with socials (3 with photos; Anesu and Emmanuel still need
+  one), 1 community and 12 member projects, no blog posts (the launch post was removed), and
   4 events, all in the past (Feb to Apr 2026).
 - **Forms:** built, but showing an email fallback until a Firebase project
   is connected (Q11).

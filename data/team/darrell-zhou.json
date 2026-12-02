@@ -10,6 +10,15 @@
     "Computer Systems Engineering Student",
     "Tech Enthusiast"
   ],
+  "skills": [
+    "Computer systems engineering",
+    "Android development",
+    "Kotlin",
+    "Jetpack Compose",
+    "AI tutoring",
+    "Offline-first apps"
+  ],
+  "affiliations": [],
   "projects": [
     "study-buddy-ai"
   ],

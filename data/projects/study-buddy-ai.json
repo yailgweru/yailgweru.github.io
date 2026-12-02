@@ -16,6 +16,15 @@
     "To solve this, I architected and built Study Buddy AI, an offline-first native Android application developed in Kotlin using Jetpack Compose, Material 3, and a local Room SQLite database. The app ingests PDFs, scanned notes via OCR, and video links into structured study workspaces, pairing a dual-mode text and voice AI tutor—which switches between source-grounded Q&A and step-by-step Socratic problem solving with automated study tools including spaced-repetition flashcards, notebook-style cheat sheets, visual concept maps, and audio summaries.",
     "The result is a resilient, self-contained mobile learning companion that keeps all ingested course materials, revision decks, and AI conversation histories fully accessible offline. By anchoring AI responses strictly to a student's own syllabus and catering to visual, auditory, and step-by-step learners, the app transforms passive reading into active, self-paced exam preparation without relying on uninterrupted network access."
   ],
+  "keywords": [
+    "edtech",
+    "offline-first",
+    "Android",
+    "AI tutor",
+    "spaced repetition",
+    "Kotlin",
+    "Jetpack Compose"
+  ],
   "image": "",
   "links": []
 }

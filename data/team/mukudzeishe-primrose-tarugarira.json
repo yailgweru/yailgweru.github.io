@@ -9,6 +9,27 @@
     "I am a Computer Science graduate currently working as an IT technician at Midlands State University where I am building my skills in analysis, strategy, and digital solutions. I also run Primlet Media which is my creative and branding studio that helps ideas, businesses, and stories come to life through clean and impactful design.",
     "I am also growing Primy Odyssey which is a personal journey and storytelling platform that explores life, learning, creativity, and purpose. I enjoy creating, inspiring, and developing meaningful projects that bring people together and spark growth."
   ],
+  "skills": [
+    "Branding and design",
+    "Social media management",
+    "Digital solutions",
+    "Storytelling",
+    "Community impact"
+  ],
+  "affiliations": [
+    {
+      "name": "Midlands State University",
+      "url": "https://www.msu.ac.zw/",
+      "sameAs": "https://en.wikipedia.org/wiki/Midlands_State_University",
+      "relation": "staff",
+      "role": "IT technician"
+    },
+    {
+      "name": "Primlet Media",
+      "relation": "staff",
+      "role": "Founder"
+    }
+  ],
   "projects": [],
   "itu": "",
   "socials": {

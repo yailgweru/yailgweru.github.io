@@ -27,7 +27,7 @@ import sys
 from html import escape
 
 from images import largest, srcset
-from site_content import LOGO_ABS, ROOT, SHARE_IMAGE_ABS, SHARE_IMAGE_SIZE, SITE_ROOT, is_external, load, person_links
+from site_content import DEFAULT_AVATAR, LOGO_ABS, ROOT, SHARE_IMAGE_ABS, SHARE_IMAGE_SIZE, SITE_ROOT, is_external, load, person_links
 
 INDEX_HTML = ROOT / "index.html"
 BLOG_INDEX_HTML = ROOT / "blogs" / "index.html"
@@ -164,9 +164,6 @@ SIDE_SIZES = "(max-width: 489px) calc(100vw - 44px), 416px"
 LUMA_RE = re.compile(r"^(https://images\.lumacdn\.com/cdn-cgi/image/)([^/]+)/(.+)$")
 
 
-def initials(name):
-    return "".join(w[0] for w in name.split()[:2]).upper() or "?"
-
 
 def lazy_img(variants, sizes, alt, cls="", fallback="", at_most=960, box=None):
     """An <img> that loads when its panel opens: a srcset of thumbnails (the
@@ -188,7 +185,7 @@ def lazy_img(variants, sizes, alt, cls="", fallback="", at_most=960, box=None):
 def photo(p, size=72):
     if p.get("photo") or p.get("image"):
         return lazy_img(p.get("photo"), f"{size}px", p["name"], fallback=p.get("image"), at_most=192, box=size)
-    return f'<div class="avatar" aria-hidden="true">{escape(initials(p["name"]))}</div>'
+    return f'<div class="avatar" aria-hidden="true">{DEFAULT_AVATAR}</div>'
 
 
 def luma_variants(url):
@@ -358,6 +355,8 @@ def panel_html(section, item):
             )
             goals = {g["num"]: g for pr in person["projects"] for g in pr["sdgs"]}
             out += '<div class="side-label">Works towards</div>' + sdg_chips([goals[n] for n in sorted(goals)])
+        if person["skills"]:
+            out += '<div class="side-label">Focus areas</div>' + paragraphs([" · ".join(person["skills"])])
     if more.get("image"):
         out += hero_img(more, more.get("title") or item["label"])
     if more.get("lead"):
@@ -375,6 +374,8 @@ def panel_html(section, item):
         if project["members"]:
             out += '<div class="side-label">Team</div>' + chips([(f"#team/{m['slug']}", m["name"]) for m in project["members"]])
         out += '<div class="side-label">UN Sustainable Development Goals</div>' + sdg_chips(project["sdgs"])
+        if project["keywords"]:
+            out += '<div class="side-label">Topics</div>' + paragraphs([" · ".join(project["keywords"])])
         out += "".join(f'<a class="side-link" {link_attrs(l["href"])}>{escape(l["label"])}</a>' for l in project["links"])
     if more.get("people"):
         out += people_html(more, section)

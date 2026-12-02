@@ -15,6 +15,15 @@
   "body": [
     "This research explores how autonomous and semi-autonomous AI agents can be structured using explicit personas and role definitions. It considers Markdown-based instruction files, scoped responsibilities, tool permissions, function calling and open-weight language models. The central idea is to move beyond treating AI agents as unrestricted conversational interfaces and instead design them as components of a controlled system, each with a clearly defined purpose, capabilities and operational boundaries. The work also considers security, orchestration and the risks associated with prompt injection and excessive agent permissions."
   ],
+  "keywords": [
+    "AI agents",
+    "LLM agents",
+    "agent architecture",
+    "prompt injection",
+    "function calling",
+    "open-weight models",
+    "AI safety"
+  ],
   "image": "",
   "links": []
 }

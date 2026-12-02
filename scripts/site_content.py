@@ -60,7 +60,24 @@ SOCIALS = {
     "website": ("Website", "website.svg"),
 }
 MIN_SOCIALS = 2
+
+# A person's "affiliations" (organisations outside the hub): relation -> (visible
+# label, JSON-LD property on their Person). Named organisations, with a URL and a
+# sameAs (e.g. Wikipedia), are how search engines place a person in the world.
+AFFILIATIONS = {
+    "student": ("Studies at", "affiliation"),
+    "alumni": ("Graduated from", "alumniOf"),
+    "staff": ("Works at", "worksFor"),
+    "member": ("Member of", "memberOf"),
+}
 ITU_LINK = ("AI for Good profile", "itu.svg")
+
+# The avatar for anyone without a photo: a generic person icon, inline (no extra
+# request; works in the lite view and over file://). Sized to its .avatar circle.
+DEFAULT_AVATAR = (
+    '<svg viewBox="0 0 24 24" width="56%" height="56%" fill="currentColor" aria-hidden="true" focusable="false">'
+    '<circle cx="12" cy="8" r="4.2"/><path d="M3.6 21.2a8.4 8.4 0 0 1 16.8 0z"/></svg>'
+)
 
 # UN Sustainable Development Goals: number -> (short name, official colour).
 SDGS = {
@@ -100,6 +117,13 @@ def joined(items):
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
+def affiliation_phrase(a):
+    """'studies at Midlands State University', 'is Secretary of Youth CEOs Network'…"""
+    if a["role"]:
+        return f"serves as {a['role']} {'at' if a['relation'] == 'staff' else 'of'} {a['name']}"
+    return {"student": "studies at", "alumni": "graduated from", "staff": "works at", "member": "is a member of"}[a["relation"]] + " " + a["name"]
+
+
 def person_summary(p):
     """One factual sentence (two with projects) that search engines and AI
     answer engines can quote as-is. Built only from the person's data and
@@ -114,6 +138,10 @@ def person_summary(p):
         goals = sorted({g["num"]: g["label"] for pr in p["projects"] for g in pr["sdgs"]}.items())
         text += f" {p['name']} works on {joined(pr['title'] for pr in p['projects'])}"
         text += f", working towards {joined(label for _n, label in goals)}." if goals else "."
+    if p.get("affiliations"):
+        text += f" {p['name']} {joined(affiliation_phrase(a) for a in p['affiliations'])}."
+    if p.get("skills"):
+        text += f" Focus areas: {joined(s for s in p['skills'])}."
     return text
 
 
@@ -238,6 +266,23 @@ def _person(slug, w, p, reserved, errors, warnings):
         if is_external(itu) and not re.match(r"^https?://([a-z0-9-]+\.)*itu\.int(/|$)", itu):
             errors.append(f"{w} itu: '{itu}' should be the person's profile on an itu.int site (e.g. aiforgood.itu.int)")
 
+    skills = _words(w, "skills", p.get("skills"), errors)
+    affiliations = []
+    for i, a in enumerate(as_list(p.get("affiliations"))):
+        where = f"{w} affiliations[{i}]"
+        if not isinstance(a, dict) or not a.get("name"):
+            errors.append(f"{where}: needs a 'name'")
+            continue
+        if a.get("relation") not in AFFILIATIONS:
+            errors.append(f"{where}: 'relation' must be one of {sorted(AFFILIATIONS)}")
+            continue
+        for key in ("url", "sameAs"):
+            errors.check_url(f"{where}.{key}", a.get(key, ""))
+        affiliations.append({
+            "name": a["name"], "relation": a["relation"], "role": (a.get("role") or "").strip(),
+            "url": (a.get("url") or "").strip(), "sameAs": (a.get("sameAs") or "").strip(),
+        })
+
     tagged = as_list(p.get("projects"))
     bio = [str(t) for t in as_list(p.get("bio"))]
     image = errors.image(w, "team", slug, p.get("image", ""))
@@ -266,12 +311,25 @@ def _person(slug, w, p, reserved, errors, warnings):
         "bio": bio,
         "socials": socials,
         "itu": itu,
+        "skills": skills,
+        "affiliations": affiliations,
         "page": f"team/{slug}.html",
         "source": w,
         "projects": [],
         "_where": w,
         "_tagged": tagged,
     }
+
+
+def _words(w, field, value, errors):
+    """An optional list of short phrases (skills, keywords)."""
+    out = []
+    for i, word in enumerate(as_list(value)):
+        if not isinstance(word, str) or not word.strip():
+            errors.append(f"{w}: {field}[{i}] must be a non-empty string")
+        elif word.strip().lower() not in [o.lower() for o in out]:
+            out.append(word.strip())
+    return out
 
 
 def _people_refs(w, field, slugs, people, errors):
@@ -331,6 +389,7 @@ def _project(slug, w, p, people, errors):
         "body": [str(t) for t in as_list(p.get("body"))],
         "image": errors.image(w, "projects", slug, p.get("image", "")),
         "links": links,
+        "keywords": _words(w, "keywords", p.get("keywords"), errors),
         "page": f"projects/{slug}.html",
         "source": w,
     }

@@ -299,7 +299,12 @@
     cursor: pointer; flex-shrink: 0;
   }
   .holo-close:hover { background: rgba(107,232,255,.15); }
-  .holo-items { padding: 6px 0 10px; }
+  /* The list scrolls inside the panel: a long list (Projects) must never push
+     the panel, or its filters, off the screen. */
+  .holo-items {
+    padding: 6px 0 10px; max-height: min(440px, calc(100vh - 150px));
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(107,232,255,.45) transparent;
+  }
   .holo-item { border-bottom: 1px dashed rgba(107,232,255,.18); }
   .holo-item:last-child { border-bottom: none; }
   .holo-item-btn {
@@ -440,7 +445,7 @@
   }
   .sdg-list a b { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 999px; background: var(--sdg); color: #fff; font-size: 11px; }
   .sdg-list a:hover { background: rgba(107,232,255,.15); }
-  .holo-filters { display: flex; gap: 8px; padding: 10px 14px 2px; }
+  .holo-filters { display: flex; gap: 8px; padding: 10px 14px 8px; position: sticky; top: -6px; z-index: 1; background: rgba(6,24,32,.97); }
   .holo-filters select {
     flex: 1; min-width: 0; font: inherit; font-size: 12px; color: #d8f8ff; padding: 6px 8px; border-radius: 6px;
     background: rgba(107,232,255,.08); border: 1px solid rgba(107,232,255,.35);
@@ -495,6 +500,7 @@
     .holo-close, .side-close { width: 40px; height: 40px; font-size: 16px; }
     .holo-item-btn { padding: 13px 14px; min-height: 44px; }
     .holo-filters select { font-size: 16px; min-height: 40px; }
+    .holo-items { max-height: min(420px, 50vh); max-height: min(420px, 50svh); }
     #side { width: min(460px, 100vw); }
     .side-head { padding: calc(22px + env(safe-area-inset-top)) 54px 16px 22px; }
     .side-body { padding-bottom: calc(34px + env(safe-area-inset-bottom)); }
@@ -1536,10 +1542,12 @@ function openHolo(section) {
       });
       rows.forEach(function (r) { if (r.group) r.group.hidden = !groupsShown.has(r.group); });
       none.hidden = shown > 0;
+      holoItems.scrollTop = 0;  // show the first match, not wherever the list was scrolled to
     };
     filterBar.addEventListener('change', applyFilters);
     filterBar.addEventListener('click', function (e) { e.stopPropagation(); });
   }
+  holoItems.scrollTop = 0;
   holo.classList.remove('open');
   void holo.offsetWidth;
   holo.classList.add('open');
@@ -1689,7 +1697,8 @@ function animate() {
     const x = (sp.x * 0.5 + 0.5) * innerWidth;
     const y = (-sp.y * 0.5 + 0.5) * innerHeight;
     holo.style.left = Math.round(Math.min(innerWidth - 320, Math.max(12, x + 20))) + 'px';
-    holo.style.top = Math.round(Math.min(innerHeight - 340, Math.max(12, y - 40))) + 'px';
+    // Clamp by the panel's real height (it changes as filters show/hide rows).
+    holo.style.top = Math.round(Math.max(12, Math.min(innerHeight - holo.offsetHeight - 12, y - 40))) + 'px';
   }
 
   renderer.render(scene, camera);

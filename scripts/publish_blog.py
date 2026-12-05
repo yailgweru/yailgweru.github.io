@@ -131,6 +131,15 @@ def localize_images(body, meta, draft_dir, out_img_dir):
         seen[src] = items
         return items
 
+    # Every image needs alt text: it's what screen readers say and what search
+    # engines index. Stop before writing anything if any image lacks it.
+    missing = [m.group(2) for m in IMG_RE.finditer(body) if not m.group(1).strip()]
+    if missing:
+        raise SystemExit(
+            "These images need alt text — describe each one in the brackets, e.g. "
+            "![Members at the Gweru buildathon](images/photo.jpg):\n" + "\n".join(f"  - {s}" for s in missing)
+        )
+
     def repl(match):
         alt, src = match.group(1), match.group(2)
         if re.match(r"^https?://", src):

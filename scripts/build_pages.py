@@ -63,7 +63,7 @@ def social_row(p):
         return ""
     items = "".join(
         f'<a href="{escape(href, quote=True)}" target="_blank" rel="noopener" title="{escape(label, quote=True)}" aria-label="{escape(label, quote=True)} — {escape(p["name"], quote=True)}">'
-        f'<img src="../assets/icons/{icon}" width="16" height="16" alt=""></a>'
+        f'<img src="../assets/icons/{icon}" width="16" height="16" alt="{escape(label, quote=True)}"></a>'
         for href, icon, label in links
     )
     return f'<div class="social-row">{items}</div>'

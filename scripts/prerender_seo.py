@@ -270,7 +270,7 @@ def social_row(p):
     if not links:
         return ""
     return '<div class="social-row">' + "".join(
-        f'<a href="{e(href)}" target="_blank" rel="noopener" title="{e(label)}" aria-label="{e(label)} — {e(p["name"])}"><img data-src="assets/icons/{icon}" alt=""></a>'
+        f'<a href="{e(href)}" target="_blank" rel="noopener" title="{e(label)}" aria-label="{e(label)} — {e(p["name"])}"><img data-src="assets/icons/{icon}" alt="{e(label)}"></a>'
         for href, icon, label in links
     ) + "</div>"
 
@@ -446,8 +446,10 @@ def panel_html(section, item):
     if isinstance(hub, dict) and hub["links"]:
         label = f"Follow @{hub['handle']}" if hub["handle"] else "Follow the hub"
         out += f'<div class="side-label">{escape(label)}</div><div class="owner-list hub-socials">' + "".join(
-            f'<a {link_attrs(l["href"])}>'
-            + (f'<img data-src="assets/icons/{e(l["icon"])}" width="14" height="14" alt="">' if l["icon"] else "")
+            # aria-label keeps the link's name to the platform once; the icon's
+            # alt text names it too, for crawlers and when the text is hidden.
+            f'<a {link_attrs(l["href"])} aria-label="{e(l["label"])}">'
+            + (f'<img data-src="assets/icons/{e(l["icon"])}" width="14" height="14" alt="{e(l["label"])} icon">' if l["icon"] else "")
             + f'{escape(l["label"])}</a>'
             for l in hub["links"]
         ) + "</div>"

@@ -111,7 +111,7 @@ are the authors' own, and sharing is allowed unless it's discriminatory.
 endorse every view.
 
 ### D-16 · The hub logo is every share image
-**2026-07-18 · Active**
+**2026-07-18 · Active, amended by D-38 (person and project pages share their own card)**
 `og:image` and `twitter:image` always use the logo. A post's hero image
 appears only on the page and its listing card.
 **Why:** links look consistent wherever they're shared.
@@ -348,3 +348,27 @@ the hub's Organization JSON-LD `sameAs`, alongside Luma.
 **Why:** the hub lead's call. `sameAs` profiles are how search engines tie
 the site to the hub's accounts elsewhere, and one handle everywhere makes
 the hub easy to find.
+
+### D-40 · People and projects share their own card; the hub is described as voluntary
+**2026-12-05 · Active (amends D-16; refines D-31 and D-35)**
+A person's page shares a 1200×630 card of their face: their photo as a large
+circle over a blurred copy of itself, with the hub logo as a badge. A project
+with an image shares that image, fitted whole, with the logo badge. The build
+makes them (`assets/team/cards/`, `assets/projects/cards/`), and they're
+remade when a photo or the logo changes. No text is drawn on the cards, so
+no fonts are needed. The home page, blog posts and projects without an image
+keep the logo card (D-16).
+Link previews never see the part of a URL after `#`, so a `#team/<slug>`
+link can't show a face. Person and project panels therefore get a "Share
+profile" / "Share project" button that shares the standalone page's URL. It
+is a button, not a link, so crawlers still find those pages only through the
+sitemap (D-31).
+The hub is described everywhere as a voluntary, youth-led community, run
+entirely by volunteers: home page copy, person and project lead sentences,
+JSON-LD and `llms.txt`. Project pages now open with a factual lead sentence
+and an "At a glance" list, as person pages do (D-35), and carry an
+`ItemPage` + `CreativeWork` + `BreadcrumbList` graph. The home page's JSON-LD
+lists every project and gives each member their photo.
+**Why:** the hub lead asked for heavy SEO on members, projects and the
+community, for shared member links to show the member's face, and for the
+site to say that the hub is a voluntary community.

@@ -39,6 +39,9 @@ HUB_NAME = "Young AI Leaders Gweru Hub"
 HUB_PLACE = "Gweru, Midlands Province, Zimbabwe"
 NETWORK_NAME = "Young AI Leaders Community"
 NETWORK_PARENT = "ITU's AI for Good"
+# What the hub is, in one phrase: it is run entirely by volunteers.
+HUB_KIND = "a voluntary, youth-led artificial intelligence and technology community"
+HUB_KIND_SHORT = "a voluntary, youth-led AI community"
 BIO_HINT_WORDS = 40  # shorter bios get a build hint: search and AI answers need substance
 
 IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")
@@ -131,7 +134,7 @@ def person_summary(p):
     who = f"{p['name']} ({p['role']})" if p["role"] else p["name"]
     part = f"part of the leadership team of {HUB_NAME}" if p["group"] == "leadership" else f"a member of {HUB_NAME}"
     text = (
-        f"{who} is {part}, a youth-led artificial intelligence and technology community in {HUB_PLACE}, "
+        f"{who} is {part}, {HUB_KIND} in {HUB_PLACE}, "
         f"and part of the {NETWORK_NAME} under {NETWORK_PARENT}."
     )
     if p["projects"]:
@@ -142,6 +145,20 @@ def person_summary(p):
         text += f" {p['name']} {joined(affiliation_phrase(a) for a in p['affiliations'])}."
     if p.get("skills"):
         text += f" Focus areas: {joined(s for s in p['skills'])}."
+    return text
+
+
+def project_summary(pr):
+    """The project's opening sentence, for the same reason as person_summary():
+    plain facts (what, whose, where, which SDGs) answer engines can quote."""
+    kind = OWNERSHIP[pr["ownership"]].lower()
+    text = f"{pr['title']} is a {kind} of {HUB_NAME}, {HUB_KIND_SHORT} in {HUB_PLACE}"
+    owners = [o["name"] for o in pr["owners"]]
+    if owners:
+        text += (", owned by " if pr["ownership"] == "member" else ", led by ") + joined(owners)
+    if pr["members"]:
+        text += f", with {joined(m['name'] for m in pr['members'])}"
+    text += f". It works towards {joined(g['label'] for g in pr['sdgs'])}." if pr["sdgs"] else "."
     return text
 
 
@@ -539,13 +556,18 @@ def load():
 
     # Tinified thumbnails of every local image (made once, then reused; see
     # images.py). Only after validation, so a broken build writes nothing.
-    from images import HERO_WIDTHS, PERSON_WIDTHS, cleanup, is_local_image, variants
+    from images import HERO_WIDTHS, PERSON_WIDTHS, cleanup, is_local_image, share_card, variants
 
-    thumb_dirs = {"assets/team/thumbs", "assets/projects/thumbs"}
+    # ...and each person's and project's share card (og:image, steering D-40).
+    thumb_dirs = {"assets/team/thumbs", "assets/projects/thumbs", "assets/team/cards", "assets/projects/cards"}
     for p in team:
-        p["photo"] = variants(p["image"], PERSON_WIDTHS, square=True) if is_local_image(p["image"]) else []
+        local = is_local_image(p["image"])
+        p["photo"] = variants(p["image"], PERSON_WIDTHS, square=True) if local else []
+        p["card"] = share_card(p["image"], "person") if local else None
     for pr in projects:
-        pr["hero"] = variants(pr["image"], HERO_WIDTHS) if is_local_image(pr["image"]) else []
+        local = is_local_image(pr["image"])
+        pr["hero"] = variants(pr["image"], HERO_WIDTHS) if local else []
+        pr["card"] = share_card(pr["image"], "image") if local else None
     sections = _assemble_sections(data, team, projects, posts)
     for s in sections:
         for item in s.get("items", []):

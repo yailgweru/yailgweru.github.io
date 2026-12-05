@@ -32,9 +32,9 @@ from html import escape
 
 from images import largest, srcset
 from site_content import (
-    AFFILIATIONS, DEFAULT_AVATAR, GROUPS, HUB_NAME, HUB_PLACE, LOGO_ALT, NETWORK_NAME, NETWORK_PARENT, ORG_ID, ORG_NAME, OWNERSHIP, ROOT,
-    SHARE_IMAGE_ABS, SHARE_IMAGE_SIZE, SITE_ROOT, STATUSES, created, is_external, lastmod, load, person_links,
-    person_summary,
+    AFFILIATIONS, DEFAULT_AVATAR, GROUPS, HUB_KIND_SHORT, HUB_NAME, HUB_PLACE, LOGO_ALT, NETWORK_NAME, NETWORK_PARENT,
+    ORG_ID, ORG_NAME, OWNERSHIP, ROOT, SHARE_IMAGE_ABS, SHARE_IMAGE_SIZE, SITE_ROOT, STATUSES, created, is_external,
+    joined, lastmod, load, person_links, person_summary, project_summary,
 )
 
 TEMPLATE = ROOT / "scripts" / "_page_template.html"
@@ -83,6 +83,18 @@ def image_object(variants, caption):
     return {"@type": "ImageObject", "url": f"{SITE_ROOT}/{best['src']}", "width": best["w"], "height": best["h"], "caption": caption}
 
 
+
+
+def share_image(card, alt):
+    """og:image fields: the page's own share card (steering D-40), else the
+    hub logo card (D-16)."""
+    if card:
+        return {"IMAGE_ABS": f"{SITE_ROOT}/{card['src']}", "IMAGE_W": str(card["w"]), "IMAGE_H": str(card["h"]), "IMAGE_ALT": a(alt)}
+    return {"IMAGE_ABS": SHARE_IMAGE_ABS, "IMAGE_W": str(SHARE_IMAGE_SIZE[0]), "IMAGE_H": str(SHARE_IMAGE_SIZE[1]), "IMAGE_ALT": a(LOGO_ALT)}
+
+
+def meta_tags(pairs):
+    return "\n".join(f'<meta property="{k}" content="{a(v)}">' for k, v in pairs if v)
 
 
 def sdg_list(goals):
@@ -135,7 +147,8 @@ def person_page(p):
     facts = []
     if p["role"]:
         facts.append(("Role", escape(p["role"])))
-    facts.append(("Membership", f"{escape(GROUPS[p['group']])}, {escape(HUB_NAME)}"))
+    facts.append(("Membership", f"{escape(GROUPS[p['group']])}, {escape(HUB_NAME)} (volunteer)"))
+    facts.append(("Community", f"{escape(HUB_NAME)}, {escape(HUB_KIND_SHORT)}"))
     facts.append(("Hub location", escape(HUB_PLACE)))
     for rel, (label, _prop) in AFFILIATIONS.items():
         orgs = [x for x in p["affiliations"] if x["relation"] == rel]
@@ -170,6 +183,7 @@ def person_page(p):
         "mainEntityOfPage": canonical,
         "description": p["brief"] or summary,
         "memberOf": {"@type": "Organization", "@id": ORG_ID, "name": ORG_NAME, "url": SITE_ROOT + "/"},
+        "affiliation": {"@id": ORG_ID},
     }
     if p["role"]:
         person["jobTitle"] = p["role"]
@@ -180,9 +194,13 @@ def person_page(p):
     same_as = [href for href, _icon, _label in links]
     if same_as:
         person["sameAs"] = same_as
-    knows = p["skills"] + [goals[n]["label"] for n in sorted(goals)]
-    if knows:
-        person["knowsAbout"] = knows
+    knows = list(dict.fromkeys(["Artificial Intelligence"] + p["skills"] + [goals[n]["label"] for n in sorted(goals)] + [pr["title"] for pr in p["projects"]]))
+    person["knowsAbout"] = knows
+    if p["projects"]:
+        person["subjectOf"] = [
+            {"@type": "CreativeWork", "@id": f"{SITE_ROOT}/projects/{pr['slug']}.html#project", "name": pr["title"], "url": f"{SITE_ROOT}/projects/{pr['slug']}.html"}
+            for pr in p["projects"]
+        ]
     for x in p["affiliations"]:
         educational = x["relation"] in ("student", "alumni") or "University" in x["name"]
         org = {"@type": "EducationalOrganization" if educational else "Organization", "name": x["name"]}
@@ -205,8 +223,11 @@ def person_page(p):
                 "@id": canonical,
                 "url": canonical,
                 "name": f"{title} | {HUB_NAME}",
+                "description": summary,
                 "inLanguage": "en-ZW",
                 "isPartOf": {"@id": SITE_ROOT + "/#website"},
+                "about": {"@id": person_id},
+                **({"primaryImageOfPage": image_object(p["photo"], alt)} if p["photo"] else {}),
                 "dateCreated": created(p["source"]),
                 "dateModified": modified,
                 "mainEntity": {"@id": person_id},
@@ -224,21 +245,23 @@ def person_page(p):
         ],
     }
 
-    description = clip(f"{p['name']}{', ' + p['role'] if p['role'] else ''} at {HUB_NAME}, a youth-led AI community in Gweru, Zimbabwe. {p['brief']}")
-    keywords = [p["name"], f"{p['name']} {HUB_NAME}", p["role"], HUB_NAME, "Young AI Leaders Gweru", "AI Zimbabwe", "Gweru tech hub"]
+    description = clip(f"{p['name']}{', ' + p['role'] if p['role'] else ''} at {HUB_NAME}, {HUB_KIND_SHORT} in Gweru, Zimbabwe. {p['brief']}")
+    keywords = [p["name"], f"{p['name']} Zimbabwe", f"{p['name']} Gweru", f"{p['name']} {HUB_NAME}", p["role"], HUB_NAME,
+                "Young AI Leaders Gweru", "Young AI Leaders Zimbabwe", "AI Zimbabwe", "AI Gweru", "Gweru tech hub",
+                "youth AI volunteers Zimbabwe"]
     keywords += [pr["title"] for pr in p["projects"]] + p["skills"] + [x["name"] for x in p["affiliations"]]
+    first, _, last = p["name"].rpartition(" ")
     return render({
         "GENERATED_NOTE": f"{MARKER} from data/team/{p['slug']}.json — edit the JSON, not this file. -->",
         "TITLE_TAG": escape(f"{title} | {HUB_NAME}"),
-        "OG_TITLE": escape(title, quote=True),
+        "OG_TITLE": escape(f"{title} · {HUB_NAME}", quote=True),
         "DESCRIPTION": escape(description, quote=True),
         "KEYWORDS": escape(", ".join(k for k in keywords if k), quote=True),
         "CANONICAL": canonical,
         "OG_TYPE": "profile",
-        "IMAGE_ABS": SHARE_IMAGE_ABS,
-        "IMAGE_W": str(SHARE_IMAGE_SIZE[0]),
-        "IMAGE_H": str(SHARE_IMAGE_SIZE[1]),
-        "IMAGE_ALT": LOGO_ALT,
+        "AUTHOR": a(HUB_NAME),
+        "EXTRA_HEAD": meta_tags([("profile:first_name", first or last), ("profile:last_name", last if first else "")]),
+        **share_image(p["card"], f"Photo of {alt}"),
         "JSON_LD": json.dumps(ld, indent=2, ensure_ascii=False),
         "BACK_HREF": f"../#team/{p['slug']}",
         "KICKER": GROUPS[p["group"]],
@@ -274,6 +297,7 @@ def project_page(p):
         f'  <div class="meta">{" &middot; ".join(meta)}</div>\n'
         f"{hero}"
         '  <div class="content">\n'
+        f'    <p class="lead">{escape(project_summary(p))}</p>\n'
         f'    <p><strong>{escape(p["summary"])}</strong></p>\n'
         + "".join(f"    <p>{escape(t)}</p>\n" for t in p["body"])
         + "".join(
@@ -283,29 +307,51 @@ def project_page(p):
         + "    <h2>UN Sustainable Development Goals</h2>\n"
         + sdg_list(p["sdgs"])
         + (f'    <h2>Topics</h2>\n    <p>{escape(" · ".join(p["keywords"]))}</p>\n' if p["keywords"] else "")
-        + "  </div>"
     )
+    created_on = created(p["source"])
+    modified = lastmod(p["source"], p["image"] if p["hero"] else "")
+    people_links = lambda refs: ", ".join(f'<a href="../#team/{r["slug"]}">{escape(r["name"])}</a>' for r in refs)
+    facts = [("Type", escape(label) if p["ownership"] == "member" else f"{escape(label)}, run by hub volunteers")]
+    if p["owners"]:
+        facts.append(("Owned by" if p["ownership"] == "member" else "Led by", people_links(p["owners"])))
+    if p["members"]:
+        facts.append(("Team", people_links(p["members"])))
+    if p["status"]:
+        facts.append(("Status", escape(STATUSES[p["status"]])))
+    facts.append(("Works towards", " · ".join(f'<a href="{a(g["url"])}" target="_blank" rel="noopener">{escape(g["label"])}</a>' for g in p["sdgs"])))
+    facts.append(("Community", f"{escape(HUB_NAME)}, {escape(HUB_KIND_SHORT)}"))
+    facts.append(("Location", escape(HUB_PLACE)))
+    facts.append(("Network", f"{escape(NETWORK_NAME)}, {escape(NETWORK_PARENT)}"))
+    facts.append(("Updated", f'<time datetime="{modified}">{display_date(modified)}</time>'))
+    main += "    <h2>At a glance</h2>\n    <dl class=\"facts\">\n" + "".join(
+        f"      <dt>{k}</dt><dd>{v}</dd>\n" for k, v in facts
+    ) + "    </dl>\n  </div>"
 
     if p["owners"] and p["ownership"] == "member":
         creator = [{"@type": "Person", "@id": f"{SITE_ROOT}/{o['page']}#person", "name": o["name"], "url": f"{SITE_ROOT}/{o['page']}"} for o in p["owners"]]
         creator = creator[0] if len(creator) == 1 else creator
     else:
         creator = {"@type": "Organization", "@id": ORG_ID, "name": ORG_NAME}
+    lead = project_summary(p)
     work = {
-        "@context": "https://schema.org",
         "@type": "CreativeWork",
         "@id": canonical + "#project",
         "name": p["title"],
+        "headline": p["title"],
         "description": p["summary"],
+        "abstract": lead,
         "url": canonical,
+        "mainEntityOfPage": canonical,
+        "inLanguage": "en",
+        "isAccessibleForFree": True,
         "creator": creator,
         "publisher": {"@type": "Organization", "@id": ORG_ID, "name": ORG_NAME},
         "locationCreated": {"@type": "Place", "name": "Gweru, Midlands Province, Zimbabwe"},
         "genre": label,
         "about": [{"@type": "Thing", "name": g["label"], "url": g["url"]} for g in p["sdgs"]],
-        "keywords": ", ".join(p["keywords"] + [g["label"] for g in p["sdgs"]]),
-        "inLanguage": "en",
+        "keywords": ", ".join([p["title"], label, "AI Zimbabwe", "AI Gweru", "Young AI Leaders Gweru"] + p["keywords"] + [g["label"] for g in p["sdgs"]]),
         "isPartOf": {"@id": SITE_ROOT + "/#website"},
+        "sourceOrganization": {"@id": ORG_ID},
     }
     if p["status"]:
         work["creativeWorkStatus"] = STATUSES[p["status"]]
@@ -319,36 +365,58 @@ def project_page(p):
         work["image"] = image_object(p["hero"], p["title"])
     elif p["image"]:
         work["image"] = abs_url(p["image"])
-    work["dateCreated"] = created(p["source"])
-    work["dateModified"] = lastmod(p["source"], p["image"] if p["hero"] else "")
-
-    return render({
-        "GENERATED_NOTE": f"{MARKER} from data/projects/{p['slug']}.json — edit the JSON, not this file. -->",
-        "TITLE_TAG": escape(f"{p['title']} — {label} | Young AI Leaders Gweru Hub"),
-        "OG_TITLE": escape(p["title"], quote=True),
-        "DESCRIPTION": escape(clip(f"{p['summary']} A {label.lower()} of Young AI Leaders Gweru Hub, Zimbabwe."), quote=True),
-        "KEYWORDS": escape(", ".join(
-            [p["title"], label, "Young AI Leaders Gweru", "AI Zimbabwe", "AI projects Zimbabwe"]
-            + [o["name"] for o in p["owners"] + p["members"]] + p["keywords"] + [g["label"] for g in p["sdgs"]]
-        ), quote=True),
-        "CANONICAL": canonical,
-        "OG_TYPE": "article",
-        "IMAGE_ABS": SHARE_IMAGE_ABS,
-        "IMAGE_W": str(SHARE_IMAGE_SIZE[0]),
-        "IMAGE_H": str(SHARE_IMAGE_SIZE[1]),
-        "IMAGE_ALT": LOGO_ALT,
-        "JSON_LD": json.dumps({"@context": "https://schema.org", "@graph": [
-            {k: v for k, v in work.items() if k != "@context"},
+    work["dateCreated"] = created_on
+    work["dateModified"] = modified
+    page_title = f"{p['title']} — {label} | {HUB_NAME}"
+    ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "ItemPage",
+                "@id": canonical,
+                "url": canonical,
+                "name": page_title,
+                "description": lead,
+                "inLanguage": "en-ZW",
+                "isPartOf": {"@id": SITE_ROOT + "/#website"},
+                "about": {"@id": canonical + "#project"},
+                "mainEntity": {"@id": canonical + "#project"},
+                **({"primaryImageOfPage": image_object(p["hero"], p["title"])} if p["hero"] else {}),
+                "datePublished": created_on,
+                "dateModified": modified,
+                "breadcrumb": {"@id": canonical + "#breadcrumb"},
+            },
+            work,
             {
                 "@type": "BreadcrumbList",
                 "@id": canonical + "#breadcrumb",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": HUB_NAME, "item": SITE_ROOT + "/"},
-                    {"@type": "ListItem", "position": 2, "name": "Projects", "item": SITE_ROOT + "/#projects"},
-                    {"@type": "ListItem", "position": 3, "name": p["title"], "item": canonical},
+                    {"@type": "ListItem", "position": 2, "name": p["title"], "item": canonical},
                 ],
             },
-        ]}, indent=2, ensure_ascii=False),
+        ],
+    }
+    by = joined(o["name"] for o in p["owners"]) if p["owners"] else ""
+
+    return render({
+        "GENERATED_NOTE": f"{MARKER} from data/projects/{p['slug']}.json — edit the JSON, not this file. -->",
+        "TITLE_TAG": escape(page_title),
+        "OG_TITLE": escape(f"{p['title']}{' by ' + by if by and p['ownership'] == 'member' else ''} — {HUB_NAME}", quote=True),
+        "DESCRIPTION": escape(clip(f"{p['summary']} A {label.lower()} of {HUB_NAME}, {HUB_KIND_SHORT} in Gweru, Zimbabwe."), quote=True),
+        "KEYWORDS": escape(", ".join(
+            [p["title"], f"{p['title']} Zimbabwe", label, HUB_NAME, "Young AI Leaders Gweru", "AI Zimbabwe", "AI projects Zimbabwe",
+             "AI Gweru", "youth innovation Zimbabwe"] + [o["name"] for o in p["owners"] + p["members"]] + p["keywords"] + [g["label"] for g in p["sdgs"]]
+        ), quote=True),
+        "CANONICAL": canonical,
+        "OG_TYPE": "article",
+        "AUTHOR": a(by or HUB_NAME),
+        "EXTRA_HEAD": meta_tags(
+            [("article:published_time", created_on), ("article:modified_time", modified), ("article:section", label)]
+            + [("article:tag", g["label"]) for g in p["sdgs"]]
+        ),
+        **share_image(p["card"], p["title"]),
+        "JSON_LD": json.dumps(ld, indent=2, ensure_ascii=False),
         "BACK_HREF": f"../#projects/{p['slug']}",
         "KICKER": label,
         "MAIN_HTML": main,

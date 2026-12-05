@@ -8,6 +8,7 @@ avatar:
   project images  assets/projects/<slug>.*   -> assets/projects/thumbs/  480, 960 px wide
   other local images in data.json            -> <their folder>/thumbs/   480, 960 px wide
   blog images     (drafts, via publish_blog.py) -> assets/blogs/<slug>/  480, 960, 1440 px wide
+  share cards     team photos / project images -> <their folder>/cards/  1200x630 (og:image)
 
 "Tinified" the way TinyPNG/TinyJPG do it: each image becomes a progressive
 JPEG or a 256-colour PNG (libimagequant, the pngquant engine, with
@@ -173,6 +174,124 @@ def _quantize(im):
 
     method = Image.Quantize.LIBIMAGEQUANT if features.check("libimagequant") else Image.Quantize.FASTOCTREE
     return im.quantize(colors=256, method=method)
+
+
+# ---------- share cards (og:image / twitter:image, steering D-40) ----------
+# A person's page shares a 1200x630 card of their face: the photo as a large
+# circle in the middle of a blurred, darkened copy of itself, with the hub
+# logo as a badge on the circle's edge. Everything that matters sits in the
+# centre square, so apps that crop link previews to a square (WhatsApp) still
+# show the face and the logo. A project with an image shares that image,
+# cover-cropped, with the logo badge in the corner. No text is drawn: the
+# preview's title and description carry the words, and the build needs no fonts.
+
+CARD_SIZE = (1200, 630)
+CARD_RECIPE = "2"
+CARD_QUALITY = 82
+LOGO = ROOT / "assets" / "logo.png"
+BG = (10, 10, 10)
+CYAN = (107, 232, 255)
+
+
+def share_card(src, kind):
+    """The share card for `src` (kind "person" or "image"), made if missing:
+    {"src", "w", "h"} with a repo-relative path in <src folder>/cards/."""
+    src_path = Path(src) if Path(src).is_absolute() else ROOT / src
+    out_dir = src_path.parent / "cards"
+    w, h = CARD_SIZE
+    key = f"{hashlib.sha1(src_path.read_bytes()).hexdigest()}|{hashlib.sha1(LOGO.read_bytes()).hexdigest()}|{CARD_RECIPE}|{kind}|{CARD_QUALITY}"
+    digest = hashlib.sha1(key.encode()).hexdigest()[:10]
+    path = out_dir / f"{src_path.stem}.{w}x{h}.{digest}.jpg"
+    if not path.exists():
+        try:
+            from PIL import Image  # noqa: F401
+        except ImportError:
+            raise SystemExit(f"Making the share card of {_rel(src_path)} needs Pillow: pip install pillow")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        card = _person_card(src_path) if kind == "person" else _image_card(src_path)
+        card.save(path, "JPEG", quality=CARD_QUALITY, optimize=True, progressive=True)
+        print(f"  made {_rel(path)} ({max(1, path.stat().st_size // 1024)} KB)")
+    rel = _rel(path)
+    _used.add(rel)
+    return {"src": rel, "w": w, "h": h}
+
+
+def _cover(im, size, focus=0.5):
+    """Scale `im` to cover `size`, cropping the overflow (vertically around `focus`)."""
+    from PIL import Image
+
+    tw, th = size
+    scale = max(tw / im.width, th / im.height)
+    rw, rh = max(tw, round(im.width * scale)), max(th, round(im.height * scale))
+    im = im.resize((rw, rh), Image.LANCZOS)
+    left, top = (rw - tw) // 2, int((rh - th) * focus)
+    return im.crop((left, top, left + tw, top + th))
+
+
+def _circle_mask(diameter, ss=4):
+    """An anti-aliased circular mask (drawn at `ss`x and scaled down)."""
+    from PIL import Image, ImageDraw
+
+    big = Image.new("L", (diameter * ss, diameter * ss), 0)
+    ImageDraw.Draw(big).ellipse((0, 0, diameter * ss - 1, diameter * ss - 1), fill=255)
+    return big.resize((diameter, diameter), Image.LANCZOS)
+
+
+def _logo_badge(diameter, ring=4):
+    """The hub logo on a white disc with a cyan ring, as RGBA."""
+    from PIL import Image
+
+    badge = Image.new("RGBA", (diameter, diameter), (0, 0, 0, 0))
+    badge.paste(Image.new("RGBA", (diameter, diameter), CYAN + (255,)), (0, 0), _circle_mask(diameter))
+    inner = diameter - 2 * ring
+    badge.paste(Image.new("RGBA", (inner, inner), (255, 255, 255, 255)), (ring, ring), _circle_mask(inner))
+    logo = Image.open(LOGO).convert("RGBA")
+    logo = logo.crop(logo.getbbox())
+    side = int(inner * 0.74)
+    scale = min(side / logo.width, side / logo.height)
+    logo = logo.resize((max(1, round(logo.width * scale)), max(1, round(logo.height * scale))), Image.LANCZOS)
+    badge.alpha_composite(logo, ((diameter - logo.width) // 2, (diameter - logo.height) // 2))
+    return badge
+
+
+def _person_card(src_path):
+    from PIL import Image, ImageFilter
+
+    w, h = CARD_SIZE
+    im = _prepare(src_path, square=True).convert("RGB")
+    bg = _cover(im, CARD_SIZE, focus=0.35).filter(ImageFilter.GaussianBlur(32))
+    card = Image.blend(bg, Image.new("RGB", CARD_SIZE, BG), 0.6)
+
+    face_d, ring = 540, 6
+    cx, cy = w // 2, h // 2
+    outer = face_d + 2 * ring
+    card.paste(Image.new("RGB", (outer, outer), CYAN), (cx - outer // 2, cy - outer // 2), _circle_mask(outer))
+    face = im.resize((face_d, face_d), Image.LANCZOS)
+    card.paste(face, (cx - face_d // 2, cy - face_d // 2), _circle_mask(face_d))
+
+    badge_d = 150
+    off = int(face_d / 2 * 0.7071)  # 45° down-right on the face circle's edge
+    bx, by = cx + off - badge_d // 2, cy + off - badge_d // 2
+    card.paste(_logo_badge(badge_d), (bx, by), _logo_badge(badge_d))
+    return card
+
+
+def _image_card(src_path):
+    """The whole image (nothing cropped: project images often carry their
+    own title) fitted over a blurred, darkened copy of itself."""
+    from PIL import Image, ImageFilter
+
+    w, h = CARD_SIZE
+    im = _prepare(src_path, square=False).convert("RGB")
+    bg = _cover(im, CARD_SIZE).filter(ImageFilter.GaussianBlur(32))
+    card = Image.blend(bg, Image.new("RGB", CARD_SIZE, BG), 0.6)
+    scale = min(w / im.width, h / im.height)
+    fit = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+    card.paste(fit, ((w - fit.width) // 2, (h - fit.height) // 2))
+    badge_d = 136
+    badge = _logo_badge(badge_d)
+    card.paste(badge, (w - badge_d - 28, h - badge_d - 28), badge)
+    return card
 
 
 def srcset(items, prefix=""):

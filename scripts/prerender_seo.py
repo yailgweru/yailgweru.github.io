@@ -27,7 +27,9 @@ import sys
 from html import escape
 
 from images import largest, srcset
-from site_content import DEFAULT_AVATAR, LOGO_ABS, ROOT, SHARE_IMAGE_ABS, SHARE_IMAGE_SIZE, SITE_ROOT, is_external, load, person_links
+from site_content import (
+    DEFAULT_AVATAR, HUB_NAME, LOGO_ABS, ROOT, SHARE_IMAGE_ABS, SHARE_IMAGE_SIZE, SITE_ROOT, is_external, load, person_links,
+)
 
 INDEX_HTML = ROOT / "index.html"
 BLOG_INDEX_HTML = ROOT / "blogs" / "index.html"
@@ -89,7 +91,7 @@ def build_head_block(site):
     return "\n".join(l for l in lines if l)
 
 
-def build_jsonld_block(site, team=()):
+def build_jsonld_block(site, team=(), projects=()):
     seo = site["seo"]
     canonical = seo["canonicalUrl"]
     description = seo.get("description", "")
@@ -101,7 +103,26 @@ def build_jsonld_block(site, team=()):
         person = {"@type": "Person", "@id": f"{SITE_ROOT}/{p['page']}#person", "name": p["name"], "url": f"{SITE_ROOT}/{p['page']}"}
         if p["role"]:
             person["jobTitle"] = p["role"]
+        if p["photo"]:
+            person["image"] = f"{SITE_ROOT}/{largest(p['photo'])['src']}"
+        if p["brief"]:
+            person["description"] = p["brief"]
         members.append(person)
+    # Every project, by the same @id its own page uses.
+    project_list = [
+        {
+            "@type": "ListItem",
+            "position": i,
+            "item": {
+                "@type": "CreativeWork",
+                "@id": f"{SITE_ROOT}/{pr['page']}#project",
+                "name": pr["title"],
+                "url": f"{SITE_ROOT}/{pr['page']}",
+                "description": pr["summary"],
+            },
+        }
+        for i, pr in enumerate(projects, 1)
+    ]
     graph = [
         {
             "@type": "Organization",
@@ -120,9 +141,17 @@ def build_jsonld_block(site, team=()):
                 "name": "Gweru",
                 "address": {"@type": "PostalAddress", "addressLocality": "Gweru", "addressRegion": "Midlands Province", "addressCountry": "ZW"},
             },
-            "knowsAbout": ["Artificial Intelligence", "Social Innovation", "Youth Empowerment", "Technology in Zimbabwe", "AI for Good", "Community Impact", "Ethical AI"],
+            "slogan": "A voluntary, youth-led AI community in Gweru, Zimbabwe",
+            "keywords": ", ".join(seo.get("keywords", [])) if isinstance(seo.get("keywords"), list) else seo.get("keywords", ""),
+            "knowsAbout": ["Artificial Intelligence", "Social Innovation", "Youth Empowerment", "Volunteering", "Technology in Zimbabwe", "AI for Good", "Community Impact", "Ethical AI", "AI Literacy"],
             "memberOf": {"@type": "Organization", "name": "AI for Good (ITU)"},
+            "parentOrganization": {
+                "@type": "Organization",
+                "name": "Young AI Leaders Community",
+                "parentOrganization": {"@type": "Organization", "name": "AI for Good", "url": "https://aiforgood.itu.int/"},
+            },
             **({"member": members} if members else {}),
+            **({"subjectOf": {"@id": canonical + "#projects"}} if project_list else {}),
         },
         {
             "@type": "WebSite",
@@ -134,6 +163,14 @@ def build_jsonld_block(site, team=()):
             "inLanguage": "en-ZW",
         },
     ]
+    if project_list:
+        graph.append({
+            "@type": "ItemList",
+            "@id": canonical + "#projects",
+            "name": f"Projects by {HUB_NAME} and its members",
+            "numberOfItems": len(project_list),
+            "itemListElement": project_list,
+        })
     payload = json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=2, ensure_ascii=False)
     return f'<script type="application/ld+json" id="ld-json">\n{payload}\n</script>'
 
@@ -356,6 +393,16 @@ def form_html(form):
     )
 
 
+def share_button(page, title, label):
+    """Shares the standalone page (its preview shows the person's photo or the
+    project's image, steering D-40). A button, not a link: nothing on the site
+    links to those pages (D-31). index.html's click handler does the sharing."""
+    return (
+        f'<button type="button" class="share-btn" data-share="{e(SITE_ROOT + "/" + page)}" '
+        f'data-share-title="{e(title + " · " + HUB_NAME)}">{escape(label)}</button>'
+    )
+
+
 def panel_html(section, item):
     more = item["more"]
     out = ""
@@ -373,6 +420,7 @@ def panel_html(section, item):
             out += '<div class="side-label">Works towards</div>' + sdg_chips([goals[n] for n in sorted(goals)])
         if person["skills"]:
             out += '<div class="side-label">Focus areas</div>' + paragraphs([" · ".join(person["skills"])])
+        out += share_button(person["page"], person["name"], "Share profile")
     if more.get("image"):
         out += hero_img(more, more.get("title") or item["label"])
     if more.get("lead"):
@@ -393,6 +441,7 @@ def panel_html(section, item):
         if project["keywords"]:
             out += '<div class="side-label">Topics</div>' + paragraphs([" · ".join(project["keywords"])])
         out += "".join(f'<a class="side-link" {link_attrs(l["href"])}>{escape(l["label"])}</a>' for l in project["links"])
+        out += "<div>" + share_button(project["page"], project["title"], "Share project") + "</div>"
     hub = more.get("socials")
     if isinstance(hub, dict) and hub["links"]:
         label = f"Follow @{hub['handle']}" if hub["handle"] else "Follow the hub"
@@ -518,7 +567,7 @@ def main():
 
     html = INDEX_HTML.read_text(encoding="utf-8")
     new = replace_block(html, "INLINE-SEO-HEAD", build_head_block(site), INDEX_HTML)
-    new = replace_block(new, "INLINE-LD-JSON", build_jsonld_block(site, site_ns.team), INDEX_HTML)
+    new = replace_block(new, "INLINE-LD-JSON", build_jsonld_block(site, site_ns.team, site_ns.projects), INDEX_HTML)
     new = replace_block(new, "INLINE-BRAND", build_brand_block(site), INDEX_HTML)
     new = replace_block(new, "INLINE-CONTENT", build_content(site_ns), INDEX_HTML)
     if new != html:

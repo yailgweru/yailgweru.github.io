@@ -35,7 +35,8 @@ def main():
     if seo.get("intro"):
         out += [one_line(seo["intro"]), ""]
 
-    facts = [f"- Website: {SITE_ROOT}/", f"- Location: {HUB_PLACE}", f"- Network: {NETWORK_NAME}, {NETWORK_PARENT}"]
+    facts = [f"- Website: {SITE_ROOT}/", f"- Location: {HUB_PLACE}", f"- Network: {NETWORK_NAME}, {NETWORK_PARENT}",
+             "- Kind: a voluntary community, run entirely by volunteers"]
     socials = site.site.get("socials") or {}
     if socials.get("handle"):
         facts.append(f"- Social media handle: @{socials['handle']}")

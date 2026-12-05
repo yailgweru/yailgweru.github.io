@@ -2,6 +2,17 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-05 · Faces in link previews; heavier SEO; "voluntary community"
+- Shared person pages now preview with the person's face; projects with an
+  image preview with it (D-40). Person and project panels get a "Share"
+  button, because `#team/<slug>` links can't carry their own preview.
+- The hub is described as a voluntary, volunteer-run community across the
+  home page, people, projects, JSON-LD and `llms.txt`.
+- Project pages gained a factual lead sentence, an "At a glance" list and a
+  full JSON-LD graph. Person pages gained richer JSON-LD (their projects,
+  page image) and profile meta tags. The home page JSON-LD lists every
+  project and each member's photo. `sitemap.xml` regenerated.
+
 ## 2026-12-02 · How-to guide on the home page; Projects filter fixed
 - Contact → Social media now opens a panel titled @yail.gweru with the
   hub's Instagram, X, LinkedIn, Facebook, WhatsApp group and Linktree

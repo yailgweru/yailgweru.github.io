@@ -261,7 +261,7 @@ def person_page(p):
         "OG_TYPE": "profile",
         "AUTHOR": a(HUB_NAME),
         "EXTRA_HEAD": meta_tags([("profile:first_name", first or last), ("profile:last_name", last if first else "")]),
-        **share_image(p["card"], f"Photo of {alt}"),
+        **share_image(p["card"], f"Photo of {alt}" if p["photo"] else f"Profile card: {alt}"),
         "JSON_LD": json.dumps(ld, indent=2, ensure_ascii=False),
         "BACK_HREF": f"../#team/{p['slug']}",
         "KICKER": GROUPS[p["group"]],

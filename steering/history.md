@@ -2,6 +2,11 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-05 · Member previews without a photo
+- Members without a photo (Anesu, Benhail) now share a member card with the
+  default person icon instead of the logo (D-40). Every other page without
+  its own image keeps the logo card.
+
 ## 2026-12-05 · The site moves to https://yailgweru.org.zw
 - Every URL the site gives search engines and link previews now uses the
   custom domain (D-41); `yailgweru.github.io` redirects there.

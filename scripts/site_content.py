@@ -556,14 +556,16 @@ def load():
 
     # Tinified thumbnails of every local image (made once, then reused; see
     # images.py). Only after validation, so a broken build writes nothing.
-    from images import HERO_WIDTHS, PERSON_WIDTHS, cleanup, is_local_image, share_card, variants
+    from images import HERO_WIDTHS, PERSON_WIDTHS, cleanup, default_person_card, is_local_image, share_card, variants
 
     # ...and each person's and project's share card (og:image, steering D-40).
     thumb_dirs = {"assets/team/thumbs", "assets/projects/thumbs", "assets/team/cards", "assets/projects/cards"}
     for p in team:
         local = is_local_image(p["image"])
         p["photo"] = variants(p["image"], PERSON_WIDTHS, square=True) if local else []
-        p["card"] = share_card(p["image"], "person") if local else None
+        # Everyone shares a person card: their face, or the default person icon
+        # when there's no photo (the logo card is for everything else).
+        p["card"] = share_card(p["image"], "person") if local else default_person_card()
     for pr in projects:
         local = is_local_image(pr["image"])
         pr["hero"] = variants(pr["image"], HERO_WIDTHS) if local else []

@@ -356,8 +356,10 @@ circle over a blurred copy of itself, with the hub logo as a badge. A project
 with an image shares that image, fitted whole, with the logo badge. The build
 makes them (`assets/team/cards/`, `assets/projects/cards/`), and they're
 remade when a photo or the logo changes. No text is drawn on the cards, so
-no fonts are needed. The home page, blog posts and projects without an image
-keep the logo card (D-16).
+no fonts are needed. A person without a photo shares a card of the site's
+default person icon in the same circle (one shared file), never the logo:
+person pages always share a person card. The home page, the blog listing,
+blog posts and projects without an image keep the logo card (D-16).
 Link previews never see the part of a URL after `#`, so a `#team/<slug>`
 link can't show a face. Person and project panels therefore get a "Share
 profile" / "Share project" button that shares the standalone page's URL. It

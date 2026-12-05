@@ -216,6 +216,50 @@ def share_card(src, kind):
     return {"src": rel, "w": w, "h": h}
 
 
+def default_person_card():
+    """The share card for a person without a photo: the site's default person
+    icon (DEFAULT_AVATAR in site_content.py) in the same ringed circle, with
+    the logo badge. One file shared by everyone without a photo."""
+    w, h = CARD_SIZE
+    key = f"{hashlib.sha1(LOGO.read_bytes()).hexdigest()}|{CARD_RECIPE}|default-person|{CARD_QUALITY}"
+    digest = hashlib.sha1(key.encode()).hexdigest()[:10]
+    out_dir = ROOT / "assets" / "team" / "cards"
+    path = out_dir / f"default-person.{w}x{h}.{digest}.jpg"
+    if not path.exists():
+        try:
+            from PIL import Image, ImageDraw
+        except ImportError:
+            raise SystemExit("Making the default share card needs Pillow: pip install pillow")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        card = Image.new("RGB", CARD_SIZE, BG)
+        face_d, ring = 540, 6
+        cx, cy = w // 2, h // 2
+        outer = face_d + 2 * ring
+        card.paste(Image.new("RGB", (outer, outer), CYAN), (cx - outer // 2, cy - outer // 2), _circle_mask(outer))
+        # Inside: the avatar's tinted disc with the person icon (24-unit viewBox,
+        # drawn at 56% of the circle like the site's .avatar), supersampled.
+        ss = 4
+        disc = Image.new("RGB", (face_d * ss, face_d * ss), tuple(round(BG[i] + (CYAN[i] - BG[i]) * 0.12) for i in range(3)))
+        d = ImageDraw.Draw(disc)
+        unit = face_d * ss * 0.56 / 24
+        ox = oy = face_d * ss * 0.22
+        P = lambda x, y: (ox + x * unit, oy + y * unit)
+        r = 4.2 * unit
+        d.ellipse((*P(12 - 4.2, 8 - 4.2), *P(12 + 4.2, 8 + 4.2)), fill=CYAN)
+        d.pieslice((*P(3.6, 21.2 - 8.4), *P(20.4, 21.2 + 8.4)), 180, 360, fill=CYAN)
+        disc = disc.resize((face_d, face_d), Image.LANCZOS)
+        card.paste(disc, (cx - face_d // 2, cy - face_d // 2), _circle_mask(face_d))
+        badge_d = 150
+        off = int(face_d / 2 * 0.7071)
+        badge = _logo_badge(badge_d)
+        card.paste(badge, (cx + off - badge_d // 2, cy + off - badge_d // 2), badge)
+        card.save(path, "JPEG", quality=CARD_QUALITY, optimize=True, progressive=True)
+        print(f"  made {_rel(path)} ({max(1, path.stat().st_size // 1024)} KB)")
+    rel = _rel(path)
+    _used.add(rel)
+    return {"src": rel, "w": w, "h": h}
+
+
 def _cover(im, size, focus=0.5):
     """Scale `im` to cover `size`, cropping the overflow (vertically around `focus`)."""
     from PIL import Image

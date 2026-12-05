@@ -2,6 +2,12 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-05 · Community charter
+- Added "Community charter" to About (`#about/community-charter`): a short
+  summary of the Young AI Leaders Community Charter (commitments, hub
+  independence, leadership roles) with a link to the full charter on the
+  AI for Good site.
+
 ## 2026-12-05 · Benhail joins; Emmanuel's photo; Mukudzeishe's ITU profile
 - Added member Benhail Moyo. His incident-triage NLP project is mentioned
   in his bio only: it had no project details (summary, SDGs) yet.

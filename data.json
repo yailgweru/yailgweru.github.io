@@ -132,6 +132,23 @@
         {
           "label": "AI for Good network",
           "detail": "We are the Gweru Hub of the global Young AI Leaders Community, an ITU AI for Good initiative connecting African youth tech hubs with innovators worldwide."
+        },
+        {
+          "label": "Community charter",
+          "detail": "How we work: the Young AI Leaders Community Charter sets out what every hub and member commits to — active participation, collaboration and AI for the UN Sustainable Development Goals.",
+          "more": {
+            "title": "Young AI Leaders Community Charter",
+            "body": [
+              "As a hub of the Young AI Leaders Community, the Gweru Hub follows the community's charter. It describes a community built on active participation, collaboration and a commitment to making a positive impact through AI, focused on the UN Sustainable Development Goals.",
+              "Members commit to taking part in monthly hub meetings, contributing to at least one hub project and one AI for Good project each year, and collaborating with at least one other hub each year.",
+              "Hubs operate independently under the umbrella of ITU's AI for Good. Members run their own projects and any associated funds: ITU provides advisory support and communication tools, but no funding, and takes no part in a hub's decisions or operations. Taking part is voluntary.",
+              "Each hub is led by a Hub Leader, a Regional Lead and an Impact Lead. Read the full charter on the AI for Good website."
+            ],
+            "link": {
+              "href": "https://aiforgood.itu.int/young-ai-leaders-community/community-charter/",
+              "label": "Read the full charter →"
+            }
+          }
         }
       ]
     },

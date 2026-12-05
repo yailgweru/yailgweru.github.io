@@ -1,0 +1,23 @@
+{
+  "name": "Benhail Moyo",
+  "group": "member",
+  "order": 10,
+  "role": "Member",
+  "image": "",
+  "brief": "Computer Science student building solutions for Africa.",
+  "bio": [
+    "Startup founder and innovator. Always open to discuss everything tech, problems and solutions.",
+    "Currently working on an incident triage NLP system for law enforcement."
+  ],
+  "projects": [],
+  "itu": "",
+  "socials": {
+    "linkedin": "",
+    "x": "",
+    "github": "",
+    "instagram": "",
+    "facebook": "",
+    "youtube": "",
+    "website": ""
+  }
+}

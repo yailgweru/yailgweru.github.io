@@ -2,6 +2,13 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-05 · Benhail joins; Emmanuel's photo; Mukudzeishe's ITU profile
+- Added member Benhail Moyo. His incident-triage NLP project is mentioned
+  in his bio only: it had no project details (summary, SDGs) yet.
+- Added Emmanuel's photo (cropped to match the others; the photographer's
+  watermark is cropped out) and Mukudzeishe's AI for Good profile.
+  Darrell's submitted ITU link still returns a 404, so it stays out.
+
 ## 2026-12-05 · Faces in link previews; heavier SEO; "voluntary community"
 - Shared person pages now preview with the person's face; projects with an
   image preview with it (D-40). Person and project panels get a "Share"

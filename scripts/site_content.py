@@ -24,7 +24,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE_ROOT = "https://yailgweru.github.io"
+SITE_ROOT = "https://yailgweru.org.zw"
 ORG_ID = SITE_ROOT + "/#organization"
 ORG_NAME = "Young AI Leaders — Gweru Hub"
 LOGO_ABS = SITE_ROOT + "/assets/logo.png"  # the logo itself: JSON-LD "logo" (crawlers only)

@@ -2,14 +2,14 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>Young AI Leaders Gweru Hub — Blog</title>
-    <link>https://yailgweru.github.io/#blogs</link>
-    <atom:link href="https://yailgweru.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <link>https://yailgweru.org.zw/#blogs</link>
+    <atom:link href="https://yailgweru.org.zw/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Stories from the Young AI Leaders Gweru Hub: projects, workshops and lessons from building AI in Gweru, Zimbabwe and Southern Africa.</description>
     <language>en-zw</language>
     <image>
-      <url>https://yailgweru.github.io/assets/favicon/favicon-96x96.png</url>
+      <url>https://yailgweru.org.zw/assets/favicon/favicon-96x96.png</url>
       <title>Young AI Leaders Gweru Hub — Blog</title>
-      <link>https://yailgweru.github.io/#blogs</link>
+      <link>https://yailgweru.org.zw/#blogs</link>
       <width>96</width>
       <height>96</height>
     </image>

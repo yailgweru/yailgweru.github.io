@@ -2,7 +2,7 @@
 
 ## What this site is
 
-A single-page, no-build, static site hosted on GitHub Pages (`yailgweru.github.io`).
+A single-page, no-build, static site hosted on GitHub Pages at `yailgweru.org.zw` (custom domain; `yailgweru.github.io` redirects there).
 There is no bundler, no framework, no `node_modules`. Everything ships as-is.
 
 ## Rendering model

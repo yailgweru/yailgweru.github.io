@@ -2,7 +2,12 @@
 
 Instructions for whoever (human or Claude) works on this repository —
 Young AI Leaders Gweru Hub, a static site served from GitHub Pages at
-`https://yailgweru.github.io/`.
+`https://yailgweru.org.zw/` (the custom domain in `CNAME`; the repo's
+`yailgweru.github.io` address redirects there). Every absolute URL the build
+writes comes from `SITE_ROOT` in `scripts/site_content.py` (and
+`publish_blog.py`), so a domain change is made there, in `data.json`'s
+`seo` URLs, `robots.txt` and the hand-written heads of `blogs/index.html` and
+the two templates, then `update_site.py`.
 
 ## What this is
 

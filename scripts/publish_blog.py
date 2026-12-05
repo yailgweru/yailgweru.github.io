@@ -36,7 +36,7 @@ BLOGS_DIR = ROOT / "blogs"
 ASSETS_BLOGS_DIR = ROOT / "assets" / "blogs"
 TEMPLATE_PATH = ROOT / "scripts" / "_blog_template.html"
 MANIFEST_PATH = BLOGS_DIR / "manifest.json"
-SITE_ROOT = "https://yailgweru.github.io"
+SITE_ROOT = "https://yailgweru.org.zw"
 SHARE_IMAGE_ABS = f"{SITE_ROOT}/assets/share.jpg"  # steering D-16: the logo card, made by make_favicons.py
 # The post column: .wrap is 720px wide with 20px padding (16px on phones).
 CONTENT_SIZES = "(max-width: 720px) calc(100vw - 32px), 680px"

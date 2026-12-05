@@ -2,6 +2,10 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-05 · The site moves to https://yailgweru.org.zw
+- Every URL the site gives search engines and link previews now uses the
+  custom domain (D-41); `yailgweru.github.io` redirects there.
+
 ## 2026-12-05 · Community charter
 - Added "Community charter" to About (`#about/community-charter`): a short
   summary of the Young AI Leaders Community Charter (commitments, hub

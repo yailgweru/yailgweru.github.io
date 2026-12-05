@@ -9,7 +9,8 @@
 
 The public home of the **Young AI Leaders Gweru Hub**, the Gweru (Midlands
 Province, Zimbabwe) hub of the Young AI Leaders Community, an ITU AI for Good
-initiative. It is live at <https://yailgweru.github.io/>.
+initiative. It is live at <https://yailgweru.org.zw/> (a custom domain on GitHub
+Pages; `yailgweru.github.io` redirects there).
 
 Mission, as stated in `data.json`: empower Gweru's youth to build ethical,
 responsible, African-rooted AI, localised for our languages, our context and

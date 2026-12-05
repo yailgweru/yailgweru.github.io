@@ -372,3 +372,14 @@ lists every project and gives each member their photo.
 **Why:** the hub lead asked for heavy SEO on members, projects and the
 community, for shared member links to show the member's face, and for the
 site to say that the hub is a voluntary community.
+
+### D-41 · The site's address is https://yailgweru.org.zw
+**2026-12-05 · Active**
+The hub's custom domain (`CNAME`) is the site's one address: every canonical
+URL, `og:url`, share image, JSON-LD `@id`, the sitemap, the feed,
+`llms.txt` and `robots.txt` use `https://yailgweru.org.zw`. The old
+`yailgweru.github.io` address redirects there.
+**Why:** the hub lead's call once the domain went live. Canonical URLs that
+point at a redirecting address split search signals and make link previews
+follow an extra hop.
+

@@ -2,6 +2,13 @@
 
 What changed on the site and why it mattered. Newest first.
 
+## 2026-12-06 · Forms go live through Web3Forms
+- "Join the hub" and "Become a partner" now email each submission to the
+  hub's inbox through Web3Forms (D-42) instead of waiting on a Firebase
+  project that was never set up. The Firebase rules generator is removed.
+- Tested with two real submissions from outside the browser; both were
+  accepted. They're marked "TEST" and can be deleted.
+
 ## 2026-12-05 · Member previews without a photo
 - Members without a photo (Anesu, Benhail) now share a member card with the
   default person icon instead of the logo (D-40). Every other page without

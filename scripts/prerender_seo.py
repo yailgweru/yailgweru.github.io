@@ -424,7 +424,7 @@ def form_html(form, access_key=""):
             auto = f' autocomplete="{auto}"' if auto else ""
             control = f'<input type="{e(f["type"])}" name="{name}"{req}{maxlen}{auto}>'
         fields += f'<label class="f-field">{label}{control}</label>'
-    subject = form.get("subject") or f"{form.get('collection', 'Submission')} — {HUB_NAME}"
+    subject = form.get("subject") or f"New submission — {HUB_NAME}"
     return (
         '<template class="form-tpl">'
         f'<form class="side-form" action="https://api.web3forms.com/submit" method="POST" data-success="{e(form.get("success", ""))}" data-offline="{e(form.get("offline", ""))}">'

@@ -4,7 +4,7 @@ The JSON files are build inputs only — the browser never reads them. Every
 build script imports this module, so all of them see the same validated
 content:
 
-  data.json                 site copy, SEO, sections, forms, Firebase config
+  data.json                 site copy, SEO, sections, forms, Web3Forms key
   data/team/<slug>.json     one person each
   data/projects/<slug>.json one project each
   blogs/manifest.json       published posts (written by publish_blog.py)

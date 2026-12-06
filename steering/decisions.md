@@ -209,7 +209,7 @@ members alike go in `assets/team/<slug>.*`, and project images (optional) in
 a large shared JSON.
 
 ### D-29 · Join and partnership requests go through Firebase forms
-**2026-11-26 · Active (setup pending, Q11)**
+**2026-11-26 · Superseded by D-42**
 "Join the hub" and "Become a partner" are forms defined in `data.json` that
 write to Cloud Firestore. `build_form_rules.py` generates create-only
 security rules from the same definitions, and the Firestore lite SDK loads
@@ -385,3 +385,16 @@ URL, `og:url`, share image, JSON-LD `@id`, the sitemap, the feed,
 point at a redirecting address split search signals and make link previews
 follow an extra hop.
 
+### D-42 · Forms are emailed through Web3Forms, not stored in Firebase
+**2026-12-06 · Active (supersedes D-29, closes Q11)**
+"Join the hub" and "Become a partner" post to Web3Forms, which emails each
+submission to the hub's inbox, with the visitor's address as reply-to. The
+key is `data.json` → `web3formsKey`; the form fields, subjects and messages
+stay in `data.json`. The page posts JSON with `fetch`, so visitors stay on
+the page. A honeypot (`botcheck`) drops bot submissions. The Firebase rules
+generator and `firebase/` folder are gone.
+**Why:** Firebase was never set up, and nobody would have read a Firestore
+collection. Email is where the organisers already work, and it needs no
+project, rules deploy or extension for notifications. The cost: there's no
+database of submissions, only the inbox, and the free plan caps monthly
+submissions.

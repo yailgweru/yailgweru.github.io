@@ -79,8 +79,8 @@ That breaks down into:
 - **Only compiled output is published.** Markdown drafts stay local; GitHub
   Pages serves the HTML (D-24).
 - **Usable on phones and fast, on little data.** Pinch-zoom stays enabled,
-  form inputs are 16px so iOS doesn't zoom, the Firebase SDK loads only when
-  someone submits a form, and images are tinified thumbnails that load only
+  form inputs are 16px so iOS doesn't zoom, forms need no SDK (a plain
+  `fetch` to Web3Forms), and images are tinified thumbnails that load only
   when they're needed (D-34).
 
 ## Where things stand (2026-12-02)
@@ -89,8 +89,8 @@ That breaks down into:
   5 members with socials (3 with photos; Anesu and Emmanuel still need
   one), 1 community and 12 member projects, no blog posts (the launch post was removed), and
   4 events, all in the past (Feb to Apr 2026).
-- **Forms:** built, but showing an email fallback until a Firebase project
-  is connected (Q11).
+- **Forms:** live through Web3Forms (D-42); submissions arrive by email.
+  Tested on 2026-12-06.
 - **Live:** first pushed on 2026-11-26; GitHub Pages serves `main`.
 
 ## Open questions
@@ -106,12 +106,6 @@ needed: at least 2 social links for Linda, Webnergy and Mukudzeishe,
 working ITU profile URLs for Mukudzeishe and the five members, and photos
 for Anesu and Emmanuel (D-33; the build lists who is missing what). The
 hub's own socials are done (D-39).
-
-**Q11. Firebase project.** Someone needs to create the Firebase project (or
-choose an existing one), paste its web config into `data.json`, and deploy
-the generated rules. See `CLAUDE.md` → "Forms". Also: who reads
-submissions, and should new submissions send an email notification? That
-would need a Firebase extension such as Trigger Email.
 
 **Q12. Other Markdown files are still public.** Drafts no longer get
 pushed, but GitHub Pages' Jekyll still publishes the committed `CLAUDE.md`,

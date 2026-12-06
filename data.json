@@ -197,7 +197,6 @@
               "The hub is open to students, young professionals and anyone in Gweru and the Midlands who is curious about AI. Tell us a little about yourself and how you’d like to take part, and the organising team will get back to you by email."
             ],
             "form": {
-              "collection": "joinRequests",
               "subject": "New Hub Application — Young AI Leaders Gweru Hub",
               "submitLabel": "Send application",
               "success": "Thanks — your application is in. The organising team will be in touch by email.",
@@ -419,7 +418,6 @@
               "Tell us about your organisation and what you have in mind below — we’ll find the shape of partnership that fits."
             ],
             "form": {
-              "collection": "partnerRequests",
               "subject": "New Partnership Request — Young AI Leaders Gweru Hub",
               "submitLabel": "Send partnership request",
               "success": "Thank you — we’ve received your request and will reply by email.",

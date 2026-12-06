@@ -103,12 +103,7 @@
       "twitterHandle": ""
     }
   },
-  "firebase": {
-    "apiKey": "",
-    "authDomain": "",
-    "projectId": "",
-    "appId": ""
-  },
+  "web3formsKey": "c0ffe73a-d3b9-4f8b-899f-02b7285a6597",
   "sections": [
     {
       "id": "about",
@@ -203,6 +198,7 @@
             ],
             "form": {
               "collection": "joinRequests",
+              "subject": "New Hub Application — Young AI Leaders Gweru Hub",
               "submitLabel": "Send application",
               "success": "Thanks — your application is in. The organising team will be in touch by email.",
               "offline": "Online applications open soon. In the meantime, email us at yail.gweru@gmail.com.",
@@ -424,6 +420,7 @@
             ],
             "form": {
               "collection": "partnerRequests",
+              "subject": "New Partnership Request — Young AI Leaders Gweru Hub",
               "submitLabel": "Send partnership request",
               "success": "Thank you — we’ve received your request and will reply by email.",
               "offline": "Online partnership requests open soon. In the meantime, email us at yail.gweru@gmail.com.",

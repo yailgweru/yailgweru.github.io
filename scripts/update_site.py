@@ -45,7 +45,7 @@ FAVICON_DIR = ROOT / "assets" / "favicon"
 # Single files make_favicons.py derives from logo.png (besides assets/favicon/).
 LOGO_FILES = [ROOT / "assets" / "logo-texture.js", ROOT / "assets" / "share.jpg"]
 
-ALWAYS_STEPS = ["build_pages.py", "build_form_rules.py", "prerender_seo.py", "build_feed.py", "build_llms.py"]
+ALWAYS_STEPS = ["build_pages.py", "prerender_seo.py", "build_feed.py", "build_llms.py"]
 LAST_STEP = "build_sitemap.py"
 
 

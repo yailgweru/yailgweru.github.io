@@ -404,7 +404,7 @@ def people_html(more, section):
     return out
 
 
-def form_html(form):
+def form_html(form, access_key=""):
     fields = ""
     for f in form["fields"]:
         req = " required" if f.get("required") else ""
@@ -424,11 +424,15 @@ def form_html(form):
             auto = f' autocomplete="{auto}"' if auto else ""
             control = f'<input type="{e(f["type"])}" name="{name}"{req}{maxlen}{auto}>'
         fields += f'<label class="f-field">{label}{control}</label>'
+    subject = form.get("subject") or f"{form.get('collection', 'Submission')} — {HUB_NAME}"
     return (
         '<template class="form-tpl">'
-        f'<form class="side-form" data-collection="{e(form["collection"])}" data-success="{e(form.get("success", ""))}" data-offline="{e(form.get("offline", ""))}">'
+        f'<form class="side-form" action="https://api.web3forms.com/submit" method="POST" data-success="{e(form.get("success", ""))}" data-offline="{e(form.get("offline", ""))}">'
+        f'<input type="hidden" name="access_key" value="{e(access_key)}">'
+        f'<input type="hidden" name="subject" value="{e(subject)}">'
+        f'<input type="hidden" name="from_name" value="{e(HUB_NAME)}">'
         f"{fields}"
-        '<input class="f-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        '<input type="checkbox" class="f-hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">'
         f'<button type="submit" class="f-submit">{escape(form.get("submitLabel", "Send"))}</button>'
         '<div class="f-status" role="status" aria-live="polite"></div>'
         "</form></template>"
@@ -445,7 +449,7 @@ def share_button(page, title, label):
     )
 
 
-def panel_html(section, item):
+def panel_html(section, item, web3forms_key=""):
     more = item["more"]
     out = ""
     person = more.get("person")
@@ -500,14 +504,14 @@ def panel_html(section, item):
     if more.get("fetch"):
         out += f'<div class="side-fetch" data-fetch="{e(more["fetch"])}">{paragraphs([more.get("fallback", "")])}</div>'
     if more.get("form"):
-        out += form_html(more["form"])
+        out += form_html(more["form"], web3forms_key)
     link = more.get("link")
     if link:
         out += f'<a class="side-link" {link_attrs(link["href"])}>{escape(link.get("label") or "Read more →")}</a>'
     return out
 
 
-def item_html(section, item, hidden=False):
+def item_html(section, item, hidden=False, web3forms_key=""):
     more = item.get("more")
     attrs = [f'data-slug="{e(item["slug"])}"', f'data-label="{e(item["label"])}"']
     if item.get("group"):
@@ -535,18 +539,14 @@ def item_html(section, item, hidden=False):
         # Hidden items (one full profile per person) are plain HTML too: the
         # cards only show the one-liner, so this is the home page's one copy of
         # each bio, read by search engines and shown when there's no JavaScript.
-        html += f'<div class="panel">{panel_html(section, item)}</div>'
+        html += f'<div class="panel">{panel_html(section, item, web3forms_key)}</div>'
     return html + "</article>"
 
 
 def build_content(site_ns):
     site, data = site_ns.site, site_ns.data
     seo = site["seo"]
-    fb = data.get("firebase") or {}
-    attrs = " ".join(
-        f'data-firebase-{k}="{e(fb.get(v, ""))}"'
-        for k, v in (("api-key", "apiKey"), ("auth-domain", "authDomain"), ("project-id", "projectId"), ("app-id", "appId"))
-    )
+    web3forms_key = (data.get("web3formsKey") or "").strip()
     html = f"<h1>{escape(seo.get('h1') or seo.get('title') or site['title'])}</h1>"
     html += paragraphs([seo.get("description", ""), seo.get("intro", "")])
     for s in site_ns.sections:
@@ -559,11 +559,11 @@ def build_content(site_ns):
             f'{filter_template(s.get("filters"))}'
         )
         for item in s.get("items", []):
-            html += "\n" + item_html(s, item)
+            html += "\n" + item_html(s, item, web3forms_key=web3forms_key)
         for item in s.get("hidden", []):
-            html += "\n" + item_html(s, item, hidden=True)
+            html += "\n" + item_html(s, item, hidden=True, web3forms_key=web3forms_key)
         html += "\n</section>"
-    return f'<main id="hub-content" class="sr-only" aria-label="Young AI Leaders Gweru Hub" {attrs}>\n{html}\n</main>'
+    return f'<main id="hub-content" class="sr-only" aria-label="Young AI Leaders Gweru Hub">\n{html}\n</main>'
 
 
 # ---------- blog listing ----------

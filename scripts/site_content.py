@@ -19,7 +19,7 @@ import json
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -185,22 +185,29 @@ def git(*args):
         return ""
 
 
-def lastmod(*paths):
-    """Date (YYYY-MM-DD) of the last commit touching any of these files, or
-    today if one has uncommitted changes."""
-    today = date.today().isoformat()
+def _now_iso():
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def lastmod(*paths, timestamp=False):
+    """Date (YYYY-MM-DD, or full ISO 8601 datetime when timestamp=True) of the
+    last commit touching any of these files, or now if one has uncommitted changes."""
+    fmt = "%cI" if timestamp else "%cs"
+    fallback = _now_iso() if timestamp else date.today().isoformat()
     paths = [str(p) for p in paths if p]
     if not paths:
-        return today
+        return fallback
     if git("status", "--porcelain", "--", *paths):
-        return today
-    return git("log", "-1", "--format=%cs", "--", *paths) or today
+        return fallback
+    return git("log", "-1", f"--format={fmt}", "--", *paths) or fallback
 
 
-def created(path):
-    """Date of the commit that added this file, or today if it isn't committed yet."""
-    dates = git("log", "--diff-filter=A", "--follow", "--format=%cs", "--", str(path)).splitlines()
-    return dates[-1] if dates else date.today().isoformat()
+def created(path, timestamp=False):
+    """Date (YYYY-MM-DD, or full ISO 8601 datetime when timestamp=True) of the
+    commit that added this file, or now if it isn't committed yet."""
+    fmt = "%cI" if timestamp else "%cs"
+    dates = git("log", "--diff-filter=A", "--follow", f"--format={fmt}", "--", str(path)).splitlines()
+    return dates[-1] if dates else (_now_iso() if timestamp else date.today().isoformat())
 
 
 def slugify(text):
@@ -516,6 +523,21 @@ def load():
     data = json.loads((ROOT / "data.json").read_text(encoding="utf-8"))
 
     data["site"]["socials"] = _hub_socials(data["site"].get("socials"), errors)
+    for sec in data["sections"]:
+        for i, item in enumerate(sec.get("items", [])):
+            ev = item.get("event")
+            if ev is None:
+                continue
+            where = f"data.json sections[{sec.get('id', '?')}].items[{i}].event"
+            if not isinstance(ev, dict) or not ev.get("startDate"):
+                errors.append(f"{where}: needs 'startDate' (ISO 8601 date or datetime)")
+                continue
+            try:
+                datetime.fromisoformat(str(ev["startDate"]))
+            except ValueError:
+                errors.append(f"{where}: invalid ISO 8601 startDate '{ev['startDate']}'")
+            if not ev.get("online") and not (ev.get("venue") or "").strip():
+                errors.append(f"{where}: offline events need a 'venue'")
     team_section = next((s for s in data["sections"] if s.get("id") == "team"), {})
     reserved = {slugify(it.get("label", "")) for it in team_section.get("items", [])}
     people = {slug: _person(slug, w, p, reserved, errors, warnings) for slug, w, p in _read_dir("team", errors)}

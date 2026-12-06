@@ -304,6 +304,10 @@
         {
           "label": "Build with AI Buildathon · Southern Africa Jam",
           "detail": "Thu, Apr 30 · Midlands State University, Gweru — a satellite session of the regional AI buildathon.",
+          "event": {
+            "startDate": "2026-04-30",
+            "venue": "Midlands State University Main Campus, Room 59"
+          },
           "more": {
             "meta": "Thu, Apr 30 · Midlands State University Main Campus, Room 59, Gweru",
             "image": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,anim=false,background=white,quality=75,width=640,height=360/event-covers/zt/c021127c-f5f8-41ff-b00b-16199a70df64.jpg",
@@ -318,6 +322,10 @@
         {
           "label": "From Prompt to Production",
           "detail": "Sat, Apr 25 · American Corner, Gweru — building applications with no-code, using Google AI Studio.",
+          "event": {
+            "startDate": "2026-04-25T09:00:00+02:00",
+            "venue": "American Corner, Gweru"
+          },
           "more": {
             "meta": "Sat, Apr 25, 9:00 AM · American Corner, Gweru",
             "image": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,anim=false,background=white,quality=75,width=640,height=360/event-covers/yy/92e7ac20-1098-4c71-8479-83d18228535e.jpg",
@@ -332,6 +340,10 @@
         {
           "label": "Prompting Like A Pro",
           "detail": "Sat, Feb 28 · American Corner, Gweru — the second session in the hub's AI Literacy series.",
+          "event": {
+            "startDate": "2026-02-28T10:00:00+02:00",
+            "venue": "American Corner, Gweru"
+          },
           "more": {
             "meta": "Sat, Feb 28, 10:00 AM · American Corner, Gweru",
             "image": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,anim=false,background=white,quality=75,width=640,height=360/event-covers/ys/a966cf5b-b859-4c25-8392-2fda70f2d9b3.jpg",
@@ -346,6 +358,10 @@
         {
           "label": "Understanding AI Beyond the Hype",
           "detail": "Feb 11 · Online via Zoom — the opening session of a six-part AI Literacy series.",
+          "event": {
+            "startDate": "2026-02-11",
+            "online": true
+          },
           "more": {
             "meta": "Feb 11 · Zoom (online)",
             "image": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=2,anim=false,background=white,quality=75,width=640,height=360/calendar-cover-images/kz/0494a2e9-db28-4bed-942e-9a6e0fd4e320.jpg",

@@ -91,7 +91,7 @@ def build_head_block(site):
     return "\n".join(l for l in lines if l)
 
 
-def build_jsonld_block(site, team=(), projects=()):
+def build_jsonld_block(site, team=(), projects=(), sections=()):
     seo = site["seo"]
     canonical = seo["canonicalUrl"]
     description = seo.get("description", "")
@@ -171,6 +171,45 @@ def build_jsonld_block(site, team=(), projects=()):
             "numberOfItems": len(project_list),
             "itemListElement": project_list,
         })
+    for sec in sections:
+        if sec.get("id") != "events":
+            continue
+        for item in sec.get("items", []):
+            ev = item.get("event")
+            if not ev:
+                continue
+            more = item.get("more") or {}
+            event_url = (more.get("link") or {}).get("href") or f"{SITE_ROOT}/#events/{item['slug']}"
+            if ev.get("online"):
+                location = {"@type": "VirtualLocation", "url": event_url}
+                mode = "https://schema.org/OnlineEventAttendanceMode"
+            else:
+                location = {
+                    "@type": "Place",
+                    "name": ev["venue"],
+                    "address": {
+                        "@type": "PostalAddress",
+                        "addressLocality": "Gweru",
+                        "addressRegion": "Midlands Province",
+                        "addressCountry": "ZW",
+                    },
+                }
+                mode = "https://schema.org/OfflineEventAttendanceMode"
+            node = {
+                "@type": "Event",
+                "@id": f"{SITE_ROOT}/#events/{item['slug']}",
+                "name": item["label"],
+                "description": " ".join(more.get("body") or []) or item.get("detail", ""),
+                "url": event_url,
+                "startDate": ev["startDate"],
+                "eventStatus": "https://schema.org/EventScheduled",
+                "eventAttendanceMode": mode,
+                "location": location,
+                "organizer": {"@id": canonical + "#organization"},
+            }
+            if more.get("image"):
+                node["image"] = more["image"]
+            graph.append(node)
     payload = json.dumps({"@context": "https://schema.org", "@graph": graph}, indent=2, ensure_ascii=False)
     return f'<script type="application/ld+json" id="ld-json">\n{payload}\n</script>'
 
@@ -285,11 +324,14 @@ def paragraphs(items, cls=""):
 
 
 def chips(links):
-    """[(href, text)] or [(href, text, role)] -> a row of pill links."""
+    """[(href, text[, role[, deep]])] -> a row of pill links."""
     out = ""
-    for h, t, *role in links:
-        tag = f' <span class="chip-role">{escape(role[0])}</span>' if role and role[0] else ""
-        out += f'<a href="{e(h)}">{escape(t)}{tag}</a>'
+    for h, t, *rest in links:
+        role = rest[0] if len(rest) > 0 else ""
+        deep = rest[1] if len(rest) > 1 else ""
+        tag = f' <span class="chip-role">{escape(role)}</span>' if role else ""
+        attr = f' data-deep="{e(deep)}"' if deep else ""
+        out += f'<a href="{e(h)}"{attr}>{escape(t)}{tag}</a>'
     return f'<div class="owner-list">{out}</div>'
 
 
@@ -324,7 +366,7 @@ def person_card(p):
     brief = f'<div class="m-brief">{escape(p["brief"])}</div>' if p["brief"] else ""
     return (
         f'<div class="member" data-person="{e(p["slug"])}">{photo(p, 56)}'
-        f'<button type="button" class="m-name">{escape(p["name"])}</button>{role}{brief}{social_row(p)}</div>'
+        f'<a class="m-name" href="{e(p["page"])}">{escape(p["name"])}</a>{role}{brief}{social_row(p)}</div>'
     )
 
 
@@ -414,7 +456,7 @@ def panel_html(section, item):
         out += f'<div class="p-bio">{paragraphs(person["bio"])}</div>' + links_html(person)
         if person["projects"]:
             out += '<div class="side-label">Projects</div>' + chips(
-                [(f"#projects/{pr['slug']}", pr["title"], pr["role"]) for pr in person["projects"]]
+                [(f"projects/{pr['slug']}.html", pr["title"], pr["role"], f"#projects/{pr['slug']}") for pr in person["projects"]]
             )
             goals = {g["num"]: g for pr in person["projects"] for g in pr["sdgs"]}
             out += '<div class="side-label">Works towards</div>' + sdg_chips([goals[n] for n in sorted(goals)])
@@ -434,9 +476,9 @@ def panel_html(section, item):
             else:
                 label = "Led by"
             out += f'<div class="side-label">{label}</div>'
-            out += chips([(f"#team/{o['slug']}", o["name"]) for o in project["owners"]])
+            out += chips([(f"team/{o['slug']}.html", o["name"], "", f"#team/{o['slug']}") for o in project["owners"]])
         if project["members"]:
-            out += '<div class="side-label">Team</div>' + chips([(f"#team/{m['slug']}", m["name"]) for m in project["members"]])
+            out += '<div class="side-label">Team</div>' + chips([(f"team/{m['slug']}.html", m["name"], "", f"#team/{m['slug']}") for m in project["members"]])
         out += '<div class="side-label">UN Sustainable Development Goals</div>' + sdg_chips(project["sdgs"])
         if project["keywords"]:
             out += '<div class="side-label">Topics</div>' + paragraphs([" · ".join(project["keywords"])])
@@ -483,6 +525,9 @@ def item_html(section, item, hidden=False):
     heading = escape(item["label"])
     if item.get("link") and not more:
         heading = f'<a {link_attrs(item["link"])}>{heading}</a>'
+    elif section["id"] in ("projects", "blogs") or (section["id"] == "team" and hidden):
+        page = f"{section['id']}/{item['slug']}.html"
+        heading = f'<a href="{e(page)}" data-deep="#{e(section["id"])}/{e(item["slug"])}">{heading}</a>'
     html = f'<article {" ".join(attrs)}><h3>{heading}</h3>'
     if item.get("detail"):
         html += f'<p class="detail">{escape(item["detail"])}</p>'
@@ -569,7 +614,7 @@ def main():
 
     html = INDEX_HTML.read_text(encoding="utf-8")
     new = replace_block(html, "INLINE-SEO-HEAD", build_head_block(site), INDEX_HTML)
-    new = replace_block(new, "INLINE-LD-JSON", build_jsonld_block(site, site_ns.team, site_ns.projects), INDEX_HTML)
+    new = replace_block(new, "INLINE-LD-JSON", build_jsonld_block(site, site_ns.team, site_ns.projects, site_ns.sections), INDEX_HTML)
     new = replace_block(new, "INLINE-BRAND", build_brand_block(site), INDEX_HTML)
     new = replace_block(new, "INLINE-CONTENT", build_content(site_ns), INDEX_HTML)
     if new != html:

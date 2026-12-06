@@ -27,7 +27,7 @@ deleted is removed. Run via `python scripts/update_site.py`.
 import json
 import re
 import sys
-from datetime import date
+from datetime import datetime
 from html import escape
 
 from images import largest, srcset
@@ -74,7 +74,7 @@ def a(text):
 
 
 def display_date(iso):
-    d = date.fromisoformat(iso)
+    d = datetime.fromisoformat(iso)
     return f"{d.day} {d.strftime('%B %Y')}"
 
 
@@ -129,7 +129,7 @@ def person_page(p):
     else:
         photo = f'<div class="avatar" aria-hidden="true">{DEFAULT_AVATAR}</div>'
     role = f'<div class="role">{escape(p["role"])}</div>' if p["role"] else ""
-    modified = lastmod(p["source"], p["image"] if p["photo"] else "")
+    modified = lastmod(p["source"], p["image"] if p["photo"] else "", timestamp=True)
     summary = person_summary(p)
     goals = {g["num"]: g for pr in p["projects"] for g in pr["sdgs"]}
 
@@ -142,7 +142,7 @@ def person_page(p):
     if p["projects"]:
         main += "    <h2>Projects</h2>\n    <ul>\n"
         for pr in p["projects"]:
-            main += f'      <li><a href="../#projects/{pr["slug"]}">{escape(pr["title"])}</a> ({escape(pr["role"])}) — {escape(pr["summary"])}</li>\n'
+            main += f'      <li><a href="../projects/{pr["slug"]}.html">{escape(pr["title"])}</a> ({escape(pr["role"])}) — {escape(pr["summary"])}</li>\n'
         main += "    </ul>\n"
     facts = []
     if p["role"]:
@@ -170,7 +170,7 @@ def person_page(p):
         facts.append(("Profiles", " · ".join(
             f'<a href="{a(href)}" target="_blank" rel="noopener">{escape(label)}</a>' for href, _icon, label in links
         )))
-    facts.append(("Profile updated", f'<time datetime="{modified}">{display_date(modified)}</time>'))
+    facts.append(("Profile updated", f'<time datetime="{modified[:10]}">{display_date(modified)}</time>'))
     main += "    <h2>At a glance</h2>\n    <dl class=\"facts\">\n" + "".join(
         f"      <dt>{label}</dt><dd>{value}</dd>\n" for label, value in facts
     ) + "    </dl>\n  </div>"
@@ -228,7 +228,7 @@ def person_page(p):
                 "isPartOf": {"@id": SITE_ROOT + "/#website"},
                 "about": {"@id": person_id},
                 **({"primaryImageOfPage": image_object(p["photo"], alt)} if p["photo"] else {}),
-                "dateCreated": created(p["source"]),
+                "dateCreated": created(p["source"], timestamp=True),
                 "dateModified": modified,
                 "mainEntity": {"@id": person_id},
                 "breadcrumb": {"@id": canonical + "#breadcrumb"},
@@ -274,10 +274,10 @@ def project_page(p):
     label = OWNERSHIP[p["ownership"]]
     meta = []
     if p["owners"]:
-        names = " &amp; ".join(f'<a href="../#team/{o["slug"]}">{escape(o["name"])}</a>' for o in p["owners"])
+        names = " &amp; ".join(f'<a href="../team/{o["slug"]}.html">{escape(o["name"])}</a>' for o in p["owners"])
         meta.append(("By " if p["ownership"] == "member" else "Led by ") + names)
     if p["members"]:
-        meta.append("with " + ", ".join(f'<a href="../#team/{m["slug"]}">{escape(m["name"])}</a>' for m in p["members"]))
+        meta.append("with " + ", ".join(f'<a href="../team/{m["slug"]}.html">{escape(m["name"])}</a>' for m in p["members"]))
     if not p["owners"] and not p["members"]:
         meta.append("Run by Young AI Leaders Gweru Hub")
     if p["status"]:
@@ -308,9 +308,9 @@ def project_page(p):
         + sdg_list(p["sdgs"])
         + (f'    <h2>Topics</h2>\n    <p>{escape(" · ".join(p["keywords"]))}</p>\n' if p["keywords"] else "")
     )
-    created_on = created(p["source"])
-    modified = lastmod(p["source"], p["image"] if p["hero"] else "")
-    people_links = lambda refs: ", ".join(f'<a href="../#team/{r["slug"]}">{escape(r["name"])}</a>' for r in refs)
+    created_on = created(p["source"], timestamp=True)
+    modified = lastmod(p["source"], p["image"] if p["hero"] else "", timestamp=True)
+    people_links = lambda refs: ", ".join(f'<a href="../team/{r["slug"]}.html">{escape(r["name"])}</a>' for r in refs)
     facts = [("Type", escape(label) if p["ownership"] == "member" else f"{escape(label)}, run by hub volunteers")]
     if p["owners"]:
         facts.append(("Owned by" if p["ownership"] == "member" else "Led by", people_links(p["owners"])))
@@ -322,7 +322,7 @@ def project_page(p):
     facts.append(("Community", f"{escape(HUB_NAME)}, {escape(HUB_KIND_SHORT)}"))
     facts.append(("Location", escape(HUB_PLACE)))
     facts.append(("Network", f"{escape(NETWORK_NAME)}, {escape(NETWORK_PARENT)}"))
-    facts.append(("Updated", f'<time datetime="{modified}">{display_date(modified)}</time>'))
+    facts.append(("Updated", f'<time datetime="{modified[:10]}">{display_date(modified)}</time>'))
     main += "    <h2>At a glance</h2>\n    <dl class=\"facts\">\n" + "".join(
         f"      <dt>{k}</dt><dd>{v}</dd>\n" for k, v in facts
     ) + "    </dl>\n  </div>"

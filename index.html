@@ -1149,10 +1149,14 @@ function wireForm(el) {
     }
     submit.disabled = true;
     status.textContent = 'Sending…';
+    // Sent as JSON: Web3Forms answers multipart posts with an HTML page, but
+    // JSON ones with { success, message }.
+    const payload = {};
+    new FormData(el).forEach(function (v, k) { payload[k] = v; });
     fetch(el.action || 'https://api.web3forms.com/submit', {
       method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: new FormData(el)
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (data) {
         if (!r.ok || data.success === false) throw new Error(data.message || ('HTTP ' + r.status));
